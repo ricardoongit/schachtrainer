@@ -1842,7 +1842,7 @@ $('#alive').addEventListener('change',()=>aLive());
 $('#omoves').addEventListener('input',()=>ACT.oinput());
 document.addEventListener('keydown',e=>{
   if(e.target.closest?.('input,textarea,select,dialog'))return;
-  if(S.tab==='analyse'){const d={ArrowLeft:-1,ArrowRight:1,Home:-99,End:99}[e.key];if(d){e.preventDefault();aStep(d)}}
+  if(S.tab==='analyse'){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-99,ArrowDown:99,Home:-99,End:99}[e.key];if(d){e.preventDefault();aStep(d)}}
   if(S.tab==='puzzles'&&Z.st==='done'&&(e.key==='Enter'||e.key==='ArrowRight')){e.preventDefault();zStart()}
   if(e.key==='f')flip();
 });
