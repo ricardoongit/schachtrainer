@@ -1,0 +1,17 @@
+{
+  "name": "Schachtrainer",
+  "short_name": "Schach",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#2b2622",
+  "theme_color": "#1c1916",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
