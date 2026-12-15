@@ -2886,20 +2886,22 @@ var GM = (() => {
     if ((m = cid.match(/^fl-(\d+)$/))) return +m[1] >= 100 ? 'episch' : +m[1] >= 7 ? 'selten' : 'normal';
     const u = rng(h32('rar-' + cid))();
     if (cid.startsWith('wc-')) return u < .06 ? 'episch' : u < .5 ? 'selten' : 'normal';
+    if (/^(eb|ow)-/.test(cid)) return u < .1 ? 'selten' : 'normal';
     return u < .06 ? 'selten' : 'normal';
   }
   // Gems etwa halbiert; Booster (b Vorrat, m Morgen) zusammen 18 / 32 / 50 %
   const RAR = { normal: { g: [3, 7], it: .15, b: .12, m: .06, bx: 1.5 }, selten: { g: [8, 14], it: .5, b: .2, m: .12, bx: 2 }, episch: { g: [18, 28], it: 1, b: .3, m: .2, bx: 2 } };
   const dupG = it => Math.round(it.price / 10);
   // Inhalt fest aus der Kisten-ID (zwei Geräte sehen dasselbe). Nur „schon besessen“ hängt vom Gerät ab: Doppeltes wird zu Gems.
-  function loot(cid, rar, owned) {
+  // noMo: es wartet schon ein Morgen-Booster, dann gibt es keinen zweiten (höchstens einer wartet)
+  function loot(cid, rar, owned, noMo) {
     const R = RAR[rar] || RAR.normal, r = rng(h32('loot-' + cid)), o = { g: R.g[0] + Math.floor(r() * (R.g[1] - R.g[0] + 1)) };
     if (r() < R.it) {
       const pool = COS.filter(x => rar === 'episch' ? x.price >= 200 : rar === 'normal' ? x.price <= 150 : true), it = pool[Math.floor(r() * pool.length)];
       if (owned.includes(it.id)) { o.dup = it.id; o.g += dupG(it); } else o.item = it.id;
     }
     const b = r();
-    if (b < R.b) o.bst = R.bx; else if (b < R.b + R.m) o.mo = 1;
+    if (b < R.b) o.bst = R.bx; else if (!noMo && b < R.b + R.m) o.mo = 1;
     return o;
   }
   // Upgrade beim Öffnen: 3× aufs Brett tippen, jedes Tippen kann eine Stufe steigen. Pfad fest aus der Kisten-ID (eigener Seed),
@@ -2911,7 +2913,10 @@ var GM = (() => {
     for (let k = 0; k < TAPS; k++) { const c = p[k]; p.push(UP[c] && r() < UP[c] ? RORD[RORD.indexOf(c) + 1] : c); }
     return p;
   }
-  const openLoot = (cid, owned) => { const path = upPath(cid, chestRar(cid)), r = path[path.length - 1]; return { path, r, L: loot(cid, r, owned) }; };
+  const openLoot = (cid, owned, noMo) => { const path = upPath(cid, chestRar(cid)), r = path[path.length - 1]; return { path, r, L: loot(cid, r, owned, noMo) }; };
+  // Tageszeit-Bretter für eine Lektion: Frühaufsteher 5–9 Uhr (abholbar ab 18 Uhr), Nachteule 22–4 Uhr (zählt zum Abend davor, abholbar ab 6 Uhr)
+  const todChest = t => { const h = new Date(t).getHours(); return h >= 5 && h < 9 ? 'eb-' + day(t) : h >= 22 ? 'ow-' + day(t) : h < 4 ? 'ow-' + shift(day(t), -1) : null; };
+  const chAt = cid => { const m = cid.match(/^(eb|ow)-(\d{4})-(\d\d)-(\d\d)$/); return m ? new Date(+m[2], m[3] - 1, +m[4] + (m[1] === 'ow'), m[1] === 'eb' ? 18 : 6).getTime() : 0; };
   // FL0: Flammen-Meilensteine zählen erst ab der Veröffentlichung von Phase 4 (vorher erreichte geben keine Kiste)
   const FLM = [3, 7, 30, 100], FL0 = '2026-12-15';
   // Fällige Kisten (noch nicht gebucht): Tagesziel, alle Tagesaufgaben, alle Wochenaufgaben, jedes Level ab 2, Flammen-Meilensteine
@@ -2922,6 +2927,7 @@ var GM = (() => {
     if (s.quests && s.wqDone) ids.push(CLAIM.wc(s.wk));
     for (let L = 2; L <= s.L; L++) ids.push(CLAIM.lv(L));
     if (s.flames) for (const n of FLM) if ((s.hit[n] || '') >= FL0) ids.push(CLAIM.fl(n));
+    ids.push(...(s.tc || []));
     return ids.filter(id => !claimed.has(id));
   }
   // Kisten buchen: nach dem Cloud-Abgleich oder, wenn er hängt, nach SYNC_MS. Die IDs sind fest, ein später Abgleich bucht nichts doppelt.
@@ -2945,7 +2951,7 @@ var GM = (() => {
   const mornDue = (opens, boosts, today) => { const u = new Set(boosts.map(b => b.id)); return opens.filter(o => o.mo && DAY.test(o.d) && o.d < today && !u.has(useId(o.id))); };
   return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak,
     G, DQ, WQ, quests, agg, qProg, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, CLAIM, goalOk, devId, ACTS, recap, recapDue,
-    chestRar, loot, TAPS, upPath, openLoot, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM, FL0, SYNC_MS, bookable, capSq };
+    chestRar, loot, TAPS, upPath, openLoot, todChest, chAt, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM, FL0, SYNC_MS, bookable, capSq };
 })();
 
 /* Teil 2: Oberfläche. Läuft nur im Browser, innerhalb des App-Moduls (nutzt store, S, H, ACT, toast, SND …). */
@@ -2975,7 +2981,7 @@ if (typeof document !== 'undefined') (() => { try {
     'Belohnungsbretter': 'Reward boards', 'Belohnungsbretter und Booster': 'Reward boards and boosters', 'Hinweise (XP, Aufgaben, Bretter)': 'Pop-ups (XP, quests, boards)', 'Öffnen': 'Open', 'Starten': 'Start',
     'Neu!': 'New!', 'Gems': 'Gems', 'Vorschau': 'Preview', 'Hilfen': 'Helpers', 'Bretter': 'Boards', 'Effekte': 'Effects', 'Klänge': 'Sounds', 'Profil': 'Profile',
     'Kristall': 'Crystal', 'Neon': 'Neon', 'Bonbon': 'Candy', 'Sternennacht': 'Starry night', 'Lava': 'Lava', 'Ozean': 'Ocean', 'Arcade': 'Arcade', 'Glas': 'Glass', 'Trommel': 'Drums',
-    'Belohnungsbretter gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.': 'You get reward boards for the daily goal, for all quests of a day or a week, for every level and for streak milestones.',
+    'Belohnungsbretter gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.': 'You get reward boards for the daily goal, for all quests of a day or a week, for every level and for streak milestones.', 'Eine Lektion von 5 bis 9 Uhr gibt ein Frühaufsteher-Brett (abholbar ab 18 Uhr), eine von 22 bis 4 Uhr ein Nachteulen-Brett (abholbar ab 6 Uhr).': 'A lesson from 5 to 9 am gives an early bird board (ready from 6 pm), one from 10 pm to 4 am a night owl board (ready from 6 am).',
   };
   Object.assign(I18N, GM_I18N);
 
@@ -3002,6 +3008,7 @@ if (typeof document !== 'undefined') (() => { try {
     const chests = claims.filter(x => x.ch && !claimed.has('op-' + x.id.slice(7))).sort((a, b) => (a.t || 0) - (b.t || 0)), opens = claims.filter(x => x.id.startsWith('gclaim-op-'));
     return { c, t, today, days, vac, buys, claims, stock: fl.stock, wk, wdays, season, all, sxp, tier: GM.tier(sxp),
       fl, lv: GM.level(all.xp), gems: GM.gems(claims, buys), bst: GM.boostX(boosts, t), boosts, chests, opens,
+      tc: [...new Set(lst('gday').flatMap(v => Array.isArray(v.tc) ? v.tc.filter(x => GM.chAt(x)) : []))],
       inv: opens.filter(o => o.bst && !used.has(GM.useId(o.id))), morn: opens.filter(o => o.mo && !used.has(GM.useId(o.id))),
       owned: ownedNow(), claimed,
       tday: GM.agg(days, [today]), tweek: GM.agg(days, wdays), dq: GM.quests(today, GM.DQ), wq: GM.quests(wk, GM.WQ),
@@ -3026,6 +3033,7 @@ if (typeof document !== 'undefined') (() => { try {
     const bx = GM.boostX(lst('gboost'), t).x; xp = Math.round(xp * bx);
     const v = live(id) || { id, kind: 'gday', d, goal: c.goal, xp: 0, c: {} };
     v.xp += xp; v.goal = c.goal; bump(v.c, ev);
+    const tc = GM.todChest(t); if (tc && !(v.tc || []).includes(tc)) v.tc = [...(v.tc || []), tc];
     store.put(v);
     if (c.toasts) gmPop('+' + xp + ' XP' + (bx > 1 ? ' ' + xf(bx) : ''), 'xp');
   });
@@ -3106,7 +3114,8 @@ if (typeof document !== 'undefined') (() => { try {
   const xf = x => '×' + String(x).replace('.', LG(',', '.'));
   const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, fxOk = () => cfg().fx && !rm();
   const rarName = r => ({ normal: LG('Normales Brett', 'Common board'), selten: LG('Seltenes Brett', 'Rare board'), episch: LG('Episches Brett', 'Epic board') })[r];
-  const srcName = cid => { const m = cid.match(/^(dg|dc|wc|lv|fl)-(.+)$/) || []; return ({ dg: LG('Tagesziel', 'Daily goal'), dc: LG('Alle Tagesaufgaben', 'All daily quests'), wc: LG('Alle Wochenaufgaben', 'All weekly quests'), lv: 'Level ' + m[2], fl: LG(`Flamme: ${m[2]} Tage`, `Streak: ${m[2]} days`) })[m[1]] || ''; };
+  const srcName = cid => { const m = cid.match(/^(dg|dc|wc|lv|fl|eb|ow)-(.+)$/) || []; return ({ dg: LG('Tagesziel', 'Daily goal'), dc: LG('Alle Tagesaufgaben', 'All daily quests'), wc: LG('Alle Wochenaufgaben', 'All weekly quests'), lv: 'Level ' + m[2], fl: LG(`Flamme: ${m[2]} Tage`, `Streak: ${m[2]} days`), eb: LG('Frühaufsteher', 'Early bird'), ow: LG('Nachteule', 'Night owl') })[m[1]] || ''; };
+  const hm = t => new Date(t).toLocaleTimeString(LG('de-DE', 'en-GB'), { hour: '2-digit', minute: '2-digit' });
   // Kiste = zugeklapptes Schachbrett mit Scharnier und Verschluss. Farben je Seltenheit als CSS-Variablen (das Upgrade färbt um):
   // Rand, Deckel, Beschlag, helle Felder, dunkle Felder. Holz, blau-silber, gold-lila.
   const CHC = { normal: ['#6e3f1c', '#a8652f', '#e0b25a', '#f0d9b5', '#b58863'], selten: ['#1e3f74', '#2f62b0', '#d7e1ee', '#e6edf7', '#6f8fbf'], episch: ['#3b1677', '#6d28d9', '#f5c542', '#fff1c2', '#9b6bdc'] };
@@ -3152,12 +3161,12 @@ if (typeof document !== 'undefined') (() => { try {
       if (auto.length) return store.putMany(auto.map(v => ({ ...v, to: GM.shift(s.today, -1) })));
       // Kisten erst nach dem Cloud-Abgleich buchen (sonst überschreibt ein neues Gerät ältere Einträge mit derselben ID); hängt er, nach GM.SYNC_MS trotzdem
       const qd = (qs, a) => qs.every(q => GM.qProg(q, a) >= q.t);
-      const due = GM.bookable(synced, t0, s.t) ? GM.chestsDue({ today: s.today, wk: s.wk, goalOk: s.tday.xp >= s.goal, dqDone: qd(s.dq, s.tday), wqDone: qd(s.wq, s.tweek), L: s.lv.L, hit: s.fl.hit, flames: s.c.flames, quests: s.c.quests }, s.claimed) : [];
+      const due = GM.bookable(synced, t0, s.t) ? GM.chestsDue({ today: s.today, wk: s.wk, goalOk: s.tday.xp >= s.goal, dqDone: qd(s.dq, s.tday), wqDone: qd(s.wq, s.tweek), L: s.lv.L, hit: s.fl.hit, flames: s.c.flames, quests: s.c.quests, tc: s.tc }, s.claimed) : [];
       if (due.length) {
         store.putMany(due.map(cid => cl(cid, { g: 0, ch: GM.chestRar(cid) })));
         const L = Math.max(0, ...due.filter(x => x.startsWith('lv-')).map(x => +x.slice(3)));
         if (booted && L) lvCard(L);
-        if (s.c.chests && s.c.toasts) for (const cid of due) if (!(booted && cid === GM.CLAIM.lv(L))) gmPop('🎁 ' + LG('Brett bekommen', 'Board received') + ': ' + rarName(GM.chestRar(cid)), 'ch');
+        if (s.c.chests && s.c.toasts) for (const cid of due) if (!(booted && cid === GM.CLAIM.lv(L))) gmPop(GM.chAt(cid) ? (cid[0] === 'e' ? '🌅 ' : '🦉 ') + srcName(cid) + ': ' + LG('abholbar ab', 'ready from') + ' ' + hm(GM.chAt(cid)) : '🎁 ' + LG('Brett bekommen', 'Board received') + ': ' + rarName(GM.chestRar(cid)), 'ch');
         return;
       }
       // Morgen-Booster: beim Öffnen der App (Start oder Rückkehr in den Tab) an einem späteren Tag, höchstens einer am Tag
@@ -3241,10 +3250,11 @@ if (typeof document !== 'undefined') (() => { try {
       + (s.bst.x > 1 ? `<small class="hint notr">⚡ ${LG(`XP ${xf(s.bst.x)} aktiv, noch ${Math.ceil((s.bst.until - s.t) / 60e3)} min`, `XP ${xf(s.bst.x)} active, ${Math.ceil((s.bst.until - s.t) / 60e3)} min left`)}</small>` : '') + '</div></div>';
     if (c.chests && (s.chests.length || s.inv.length || s.morn.length)) {
       h += '<h3>Belohnungsbretter</h3>' + (s.chests.length ? '<div class="gm-chs">' + s.chests.map(x => { const cid = x.id.slice(7), r = GM.chestRar(cid);
-        return `<button type="button" class="gm-chb r-${r}" data-a="gm_open" data-id="${esc(cid)}">${chestSvg(r)}<b class="notr">${rarName(r)}</b><small class="notr">${esc(srcName(cid))}</small></button>`; }).join('') + '</div>' : '')
+        const at = GM.chAt(cid), lk = at > s.t;
+        return `<button type="button" class="gm-chb r-${r}" data-a="gm_open" data-id="${esc(cid)}"${lk ? ' disabled' : ''}>${chestSvg(r)}<b class="notr">${rarName(r)}</b><small class="notr">${esc(srcName(cid))}${lk ? ' · 🔒 ' + LG('ab', 'from') + ' ' + hm(at) : ''}</small></button>`; }).join('') + '</div>' : '')
         + s.inv.map(o => `<div class="gm-q"><i class="gm-ico">⚡</i><div class="gm-qt"><span class="notr">${LG('XP-Booster', 'XP booster')} ${xf(o.bst)}</span><small class="notr">${GM.BMIN} min</small></div><button type="button" class="grn" data-a="gm_bst" data-id="${esc(o.id)}">Starten</button></div>`).join('')
         + s.morn.map(() => `<div class="gm-q"><i class="gm-ico">🌅</i><div class="gm-qt"><span class="notr">${LG('Morgen-Booster', 'Morning booster')} ${xf(GM.MORN.x)}</span><small class="notr">${LG(`Startet beim nächsten Öffnen an einem neuen Tag · ${GM.MORN.min} min`, `Starts when you open the app on a new day · ${GM.MORN.min} min`)}</small></div></div>`).join('')
-        + '<p class="hint">Belohnungsbretter gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.</p>';
+        + '<p class="hint">Belohnungsbretter gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.</p><p class="hint">Eine Lektion von 5 bis 9 Uhr gibt ein Frühaufsteher-Brett (abholbar ab 18 Uhr), eine von 22 bis 4 Uhr ein Nachteulen-Brett (abholbar ab 6 Uhr).</p>';
     }
     if (c.quests) {
       h += '<h3>Tagesaufgaben</h3>' + s.dq.map((q, i) => qRow(s, q, s.tday, GM.CLAIM.dq(s.today, i))).join('') + chestRow(s, s.dq, s.tday, GM.CLAIM.dc(s.today), 'Tagesbrett');
@@ -3337,9 +3347,9 @@ if (typeof document !== 'undefined') (() => { try {
   // Kiste öffnen: Inhalt sofort speichern (Schließen mittendrin verliert nichts). Dann 3× aufs Brett tippen:
   // jedes Tippen kann eine Stufe steigen (Aufblitzen, Umfärben, Ton), das letzte klappt das Brett auf und zeigt die Belohnung.
   ACT.gm_open = b => {
-    const s = calc(), cid = b.dataset.id; if (!s.c.on || !s.chests.some(x => x.id === 'gclaim-' + cid)) return;
+    const s = calc(), cid = b.dataset.id; if (!s.c.on || !s.chests.some(x => x.id === 'gclaim-' + cid) || GM.chAt(cid) > s.t) return;
     $('#gm-lv').hidden = true;
-    const O = GM.openLoot(cid, [...s.owned]), r0 = O.path[0], L = O.L, it = L.item && item(L.item), du = L.dup && item(L.dup);
+    const O = GM.openLoot(cid, [...s.owned], s.morn.length > 0), r0 = O.path[0], L = O.L, it = L.item && item(L.item), du = L.dup && item(L.dup);
     store.put(cl('op-' + cid, { ...L, d: s.today }));
     const fx = s.c.fx && !rm(), cards = [`<div class="gm-lc"><i class="gm-ico">💎</i><b class="notr">+${L.g}</b><small>Gems</small></div>`];
     if (it) cards.push(`<div class="gm-lc nw">${ico(it)}${gmName(it)}<small>Neu!</small></div>`);
@@ -3360,7 +3370,8 @@ if (typeof document !== 'undefined') (() => { try {
   const tapHint = n => LG(`Tippe aufs Brett: noch ${n}×`, `Tap the board: ${n} left`);
   // Animation neu starten (Klasse entfernen, Reflow, wieder setzen)
   const replay = (n, c) => { n.classList.remove('kn', 'up', 'rum', 'go', 'jl', 'jl2'); void n.offsetWidth; n.classList.add(c); };
-  const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+  // Vibration nur nach echter Berührung (sonst meldet Chrome einen Fehler)
+  const buzz = p => { try { if (navigator.userActivation?.isActive !== false) navigator.vibrate?.(p); } catch {} };
   // Funken aus der Brettmitte (nur mit fx)
   const sparks = (box, n, cols, far = 1, cls = '', sz = 1) => {
     const w = document.createElement('span'); w.className = 'gm-sps';
