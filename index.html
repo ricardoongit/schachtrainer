@@ -2645,17 +2645,17 @@ var GM = (() => {
   function streak(days, vac, fzDays, today) {
     vac = vac.filter(v => DAY.test(v.from) && (v.to == null || DAY.test(v.to)));
     const first = [...days.keys()].sort()[0], buys = [...fzDays].sort(), used = [];
-    let n = 0, best = 0, stock = 0, i = 0;
+    let n = 0, best = 0, stock = 0, i = 0; const hit = {};
     const buy = d => { for (; i < buys.length && buys[i] <= d; i++) stock = Math.min(2, stock + 1); };
     if (first) for (let d = first; d <= today; d = shift(d, 1)) {
       buy(d);
-      if (reached(days, d)) { best = Math.max(best, ++n); continue; }
+      if (reached(days, d)) { best = Math.max(best, ++n); hit[n] = d; continue; }
       if (d === today || inVac(d, vac)) continue;
       if (stock > 0) { stock--; used.push(d); continue; }
       n = 0;
     }
     buy('~'); // übrige Käufe, auch ganz ohne Tageseinträge
-    return { n, best, stock, used };
+    return { n, best, stock, used, hit }; // hit: Flammenlänge → letzter Tag, an dem sie erreicht wurde
   }
   // Geräte-ID: zufällig und im localStorage gemerkt; ohne localStorage eine eigene je Sitzung (die Tagessummen stimmen trotzdem)
   const rid = () => (Math.random().toString(36) + '000000').slice(2, 8);
@@ -2748,7 +2748,7 @@ var GM = (() => {
     I('fl-gruen', 'flame', 100, 'Grüne Flamme', 'Green flame', { f: 'hue-rotate(95deg)' }),
     I('fl-lila', 'flame', 100, 'Violette Flamme', 'Violet flame', { f: 'hue-rotate(250deg)' }),
     // Phase 4: neue Teile nur hinten anhängen (die Saison 2026-12 zieht aus den ersten 23 Kosmetik-Teilen)
-    I('ps-kristall', 'pset', 450, 'Figuren Kristall', 'Crystal pieces', { w: ['#eef8ff', '#3b7dd8', '#9bd4ff'], b: ['#1d2b4f', '#8fc8ff', '#4f8ff0'] }),
+    I('ps-kristall', 'pset', 450, 'Figuren Kristall', 'Crystal pieces', { w: ['#eef8ff', '#3b7dd8', '#9bd4ff'], b: ['#1d2b4f', '#8fc8ff', '#4f8ff0', '#9bd4ff'] }),
     I('ps-neon', 'pset', 450, 'Figuren Neon', 'Neon pieces', { w: ['#d9fdff', '#00b8d9', '#00e5ff'], b: ['#2a0b36', '#ff3fd2', '#ff9cf0'], glow: 1 }),
     I('ps-bonbon', 'pset', 400, 'Figuren Bonbon', 'Candy pieces', { w: ['#fff4f9', '#e0679f', '#ffc94d'], b: ['#6d3fa6', '#2b1640', '#ff9ed2'] }),
     I('b-sterne', 'board', 400, 'Brett Sternennacht', 'Starry night board', { l: '#c9cbef', d: '#2a2f6b', anim: 'sterne' }),
@@ -2818,7 +2818,8 @@ var GM = (() => {
     if (b < R.b) o.bst = R.bx; else if (b < R.b + R.m) o.mo = 1;
     return o;
   }
-  const FLM = [3, 7, 30, 100];
+  // FL0: Flammen-Meilensteine zählen erst ab der Veröffentlichung von Phase 4 (vorher erreichte geben keine Kiste)
+  const FLM = [3, 7, 30, 100], FL0 = '2026-12-15';
   // Fällige Kisten (noch nicht gebucht): Tagesziel, alle Tagesaufgaben, alle Wochenaufgaben, jedes Level ab 2, Flammen-Meilensteine
   function chestsDue(s, claimed) {
     const ids = [];
@@ -2826,9 +2827,14 @@ var GM = (() => {
     if (s.quests && s.dqDone) ids.push(CLAIM.dc(s.today));
     if (s.quests && s.wqDone) ids.push(CLAIM.wc(s.wk));
     for (let L = 2; L <= s.L; L++) ids.push(CLAIM.lv(L));
-    if (s.flames) for (const n of FLM) if (s.best >= n) ids.push(CLAIM.fl(n));
+    if (s.flames) for (const n of FLM) if ((s.hit[n] || '') >= FL0) ids.push(CLAIM.fl(n));
     return ids.filter(id => !claimed.has(id));
   }
+  // Kisten buchen: nach dem Cloud-Abgleich oder, wenn er hängt, nach SYNC_MS. Die IDs sind fest, ein später Abgleich bucht nichts doppelt.
+  const SYNC_MS = 8000, bookable = (synced, t0, t) => synced || t - t0 >= SYNC_MS;
+  // Schlag-Effekt: genau eine Figur weniger als vorher → Zielfeld des letzten Zugs (Schach egal; Zurückblättern und Sprünge nicht)
+  const pcs = f => f.split(' ')[0].replace(/[^a-z]/gi, '').length;
+  const capSq = (prev, f, last) => prev && last?.[1] && pcs(f) === pcs(prev) - 1 ? last[1] : null;
   // Booster: Faktor steht am Eintrag (alte Tränke ohne Faktor: ×2). Mehrere aktiv: der größte zählt.
   const BX = [1.5, 2, 3], BMIN = 15, MORN = { x: 3, min: 10 };
   function boostX(list, t) {
@@ -2845,7 +2851,7 @@ var GM = (() => {
   const mornDue = (opens, boosts, today) => { const u = new Set(boosts.map(b => b.id)); return opens.filter(o => o.mo && DAY.test(o.d) && o.d < today && !u.has(useId(o.id))); };
   return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak,
     G, DQ, WQ, quests, agg, qProg, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, CLAIM, goalOk, devId, ACTS, recap, recapDue,
-    chestRar, loot, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM };
+    chestRar, loot, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM, FL0, SYNC_MS, bookable, capSq };
 })();
 
 /* Teil 2: Oberfläche. Läuft nur im Browser, innerhalb des App-Moduls (nutzt store, S, H, ACT, toast, SND …). */
@@ -2942,10 +2948,10 @@ if (typeof document !== 'undefined') (() => { try {
     K: "<path d='M13 36c-1-8-2.5-14 2-16.5 3.5-2 6 .5 7.5 3.5 1.5-3 4-5.5 7.5-3.5 4.5 2.5 3 8.5 2 16.5z'/><path d='M21 4h3v3.5h3.5v3H24V17h-3v-6.5h-3.5v-3H21z'/><rect x='14' y='29' width='17' height='3' rx='1.5' class='a'/>",
   };
   const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, qa = s => s.replace(/"/g, '&quot;');
-  const psUrl = (it, c, k) => { const [f, s, a] = it.data[c], g = it.data.glow;
+  const psUrl = (it, c, k) => { const [f, s, a, h] = it.data[c], g = it.data.glow;
     return svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45 45'><style>.a{fill:${a};stroke:none}.e{fill:${s};stroke:none}.l{fill:none;stroke:${a};stroke-width:2;stroke-linecap:round}<\/style>`
-      + (g ? "<defs><filter id='g' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='1.1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>" : '')
-      + `<g fill='${f}' stroke='${s}' stroke-width='1.6' stroke-linejoin='round'${g ? " filter='url(#g)'" : ''}>${PS[k]}<rect x='10' y='35' width='25' height='5' rx='2.5'/></g></svg>`); };
+      + (h ? `<defs><filter id='h' x='-20%' y='-20%' width='140%' height='140%'><feMorphology in='SourceAlpha' operator='dilate' radius='.8' result='d'/><feGaussianBlur in='d' stdDeviation='.9' result='b'/><feFlood flood-color='${h}' flood-opacity='.85'/><feComposite in2='b' operator='in'/><feMerge><feMergeNode/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>` : g ? "<defs><filter id='g' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='1.1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>" : '')
+      + `<g fill='${f}' stroke='${s}' stroke-width='1.6' stroke-linejoin='round'${h ? " filter='url(#h)'" : g ? " filter='url(#g)'" : ''}>${PS[k]}<rect x='10' y='35' width='25' height='5' rx='2.5'/></g></svg>`); };
   // Animierte Bretter: eigenes SVG mit SMIL-Animation (bei „weniger Bewegung“ ruhig)
   const DK = Array.from({ length: 32 }, (_, i) => { const y = i >> 2, x = (i & 3) * 2 + (y & 1 ? 0 : 1); return `M${x} ${y}h1v1H${x}z`; }).join('');
   function bsvg(it) {
@@ -3025,7 +3031,7 @@ if (typeof document !== 'undefined') (() => { try {
   addEventListener('keydown', e => { if (e.key === 'Escape') for (const id of ['#gm-rcv', '#gm-ch']) if (!$(id).hidden) $(id).hidden = true; });
 
   // ---------- Berechnen, automatisch buchen, anzeigen ----------
-  let rq = 0, booted = false, synced = false, wake = true, qPrev = null;
+  let rq = 0, booted = false, synced = false, wake = true, qPrev = null, t0 = Date.now();
   const later = () => { if (!rq) { rq = 1; setTimeout(() => { rq = 0; update(); }, 0); } };
   function update() {
     const s = calc();
@@ -3033,9 +3039,9 @@ if (typeof document !== 'undefined') (() => { try {
       // Modul wieder an (auch per Abgleich): die automatische Pause aus der Modul-aus-Zeit endet gestern
       const auto = s.vac.filter(v => v.auto && v.to == null);
       if (auto.length) return store.putMany(auto.map(v => ({ ...v, to: GM.shift(s.today, -1) })));
-      // Kisten erst nach dem Cloud-Abgleich buchen: sonst überschreibt ein neues Gerät ältere Einträge mit derselben ID
+      // Kisten erst nach dem Cloud-Abgleich buchen (sonst überschreibt ein neues Gerät ältere Einträge mit derselben ID); hängt er, nach GM.SYNC_MS trotzdem
       const qd = (qs, a) => qs.every(q => GM.qProg(q, a) >= q.t);
-      const due = synced ? GM.chestsDue({ today: s.today, wk: s.wk, goalOk: s.tday.xp >= s.goal, dqDone: qd(s.dq, s.tday), wqDone: qd(s.wq, s.tweek), L: s.lv.L, best: s.fl.best, flames: s.c.flames, quests: s.c.quests }, s.claimed) : [];
+      const due = GM.bookable(synced, t0, s.t) ? GM.chestsDue({ today: s.today, wk: s.wk, goalOk: s.tday.xp >= s.goal, dqDone: qd(s.dq, s.tday), wqDone: qd(s.wq, s.tweek), L: s.lv.L, hit: s.fl.hit, flames: s.c.flames, quests: s.c.quests }, s.claimed) : [];
       if (due.length) {
         store.putMany(due.map(cid => cl(cid, { g: 0, ch: GM.chestRar(cid) })));
         const L = Math.max(0, ...due.filter(x => x.startsWith('lv-')).map(x => +x.slice(3)));
@@ -3044,7 +3050,7 @@ if (typeof document !== 'undefined') (() => { try {
         return;
       }
       // Morgen-Booster: beim Öffnen der App (Start oder Rückkehr in den Tab) an einem späteren Tag, höchstens einer am Tag
-      if (wake && synced) {
+      if (wake && GM.bookable(synced, t0, s.t)) {
         wake = false;
         const m = s.c.chests && GM.mornDue(s.opens, s.boosts, s.today)[0];
         if (m && !s.boosts.some(b => +b.x === GM.MORN.x && GM.day(+b.from || 0) === s.today)) {
@@ -3274,15 +3280,14 @@ if (typeof document !== 'undefined') (() => { try {
     if (d.k === 'quake') { fxAt(ksq, [0, .15, .3].map(t => `<b style="--c:${d.cols[t ? 0 : 1]};--dl:${t}s;--s:5"></b>`).join(''), 1200); bw.classList.remove('gm-shake'); void bw.offsetWidth; bw.classList.add('gm-shake'); setTimeout(() => bw.classList.remove('gm-shake'), 600); }
   }
   const kingSq = (f, t) => { const rows = f.split(' ')[0].split('/'); for (let r = 0; r < 8; r++) { let x = 0; for (const p of rows[r]) { if (/\d/.test(p)) x += +p; else { if (p === (t === 'w' ? 'K' : 'k')) return 'abcdefgh'[x] + (8 - r); x++; } } } return 'e4'; };
-  const pcs = f => f.split(' ')[0].replace(/[^a-z]/gi, '').length;
-  let fxFen = '';
+  let fxFen = '', fxTab = '';
   // Aus der Namensleiste (läuft bei jedem draw): nur bei neuer Stellung; Schlag nur bei genau einer Figur weniger (nicht beim Zurückblättern)
   function fxMove(ch) {
-    const f = ch?.fen?.(); if (!f || f === fxFen) return; const prev = fxFen; fxFen = f;
+    const f = ch?.fen?.(); if (!f || f === fxFen) return; const prev = S.tab === fxTab ? fxFen : ''; fxFen = f; fxTab = S.tab;
     const c = cfg(), e = eq(), own = ownedNow(), cap = own.has(e.cap) && item(e.cap), mt = own.has(e.mate) && item(e.mate);
     if (!c.on || !prev || (!cap && !mt) || !fxOk()) return;
-    const m = ch.history({ verbose: true }).pop(); if (!m) return;
-    if (cap && m.captured && pcs(f) === pcs(prev) - 1) capFx(m.to, cap);
+    const m = ch.history({ verbose: true }).pop(), to = GM.capSq(prev, f, m ? [m.from, m.to] : cg.state.lastMove);
+    if (cap && to) capFx(to, cap);
     if (mt && ch.in_checkmate()) mateFx(kingSq(f, ch.turn()), mt);
   }
   ACT.gm_lvok = () => { $('#gm-lv').hidden = true; };
@@ -3347,7 +3352,7 @@ if (typeof document !== 'undefined') (() => { try {
   // ---------- Einhängen: Laden, jede Datenänderung, Namensleisten ----------
   // Fehler des Moduls bleiben im Modul: Speichern, Hochladen und Namensleisten des Kerns laufen weiter
   const sInit = store.init, sLocal = store.local, oBars = bars, safe = f => { try { f(); } catch (e) { console.warn('gami', e); } };
-  store.init = function () { sInit.call(this); safe(() => { reg(); later(); }); };
+  store.init = function () { sInit.call(this); t0 = Date.now(); setTimeout(later, GM.SYNC_MS); safe(() => { reg(); later(); }); };
   const sCloud = store.cloud;
   store.cloud = async function () { try { return await sCloud.call(this); } finally { synced = true; safe(later); } };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake = true; safe(later); } });
