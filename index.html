@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg) radial-gradient(1100px 520px at 62% -12%,#3d3
 /* Seitenleiste */
 .side{position:sticky;top:0;height:calc(100vh/var(--z));height:calc(100dvh/var(--z));background:var(--side);display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-right:1px solid #ffffff08}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;padding:6px 8px 18px}
-.logo .pc{width:36px;height:36px;filter:drop-shadow(0 2px 2px #0007)}
+.logo .lg{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 2px #0007)}
 nav{display:flex;flex-direction:column;gap:2px}
 nav a,.navb{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:46px;border-radius:8px;color:var(--mute);font-weight:700;font-size:15px;text-decoration:none;border:0;background:none;box-shadow:none;width:100%;justify-content:flex-start;transition:background .15s,color .15s}
 nav a:hover,.navb:hover{background:#ffffff0c;color:var(--ink);filter:none}
@@ -351,7 +351,7 @@ main.wide .pb{overflow:visible}
 @media(max-width:900px){
   body{display:block}
   .side{z-index:20;height:auto;flex-direction:row;align-items:center;padding:6px 10px;gap:4px;overflow-x:auto;scrollbar-width:none;border-right:0;border-bottom:1px solid #ffffff0a}
-  .logo{padding:0 4px 0 2px}.logo .pc{width:30px;height:30px}
+  .logo{padding:0 4px 0 2px}.logo .lg{width:30px;height:30px}
   nav{flex-direction:row;flex:none}
   nav a{padding:0 11px;min-height:44px;width:auto;flex:none}
   nav a.on{box-shadow:inset 0 -3px 0 var(--gold)}
@@ -638,7 +638,7 @@ main.wide .pb{overflow:visible}
   <symbol id="c-arrow" viewBox="0 0 24 24"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <aside class="side">
-  <div class="logo"><i class="pc pc-wN"></i><span class="lbl">Boardbox</span></div>
+  <div class="logo"><svg class="lg" viewBox="22 22 76 76" aria-hidden="true"><rect x="25" y="32" width="70" height="56" rx="5" fill="#8b5a2b"/><path fill="#e9c46a" d="M25 32h17.5v14H25zM60 32h17.5v14H60zM42.5 46H60v14H42.5zM77.5 46H95v14H77.5zM25 60h17.5v14H25zM60 60h17.5v14H60zM42.5 74H60v14H42.5zM77.5 74H95v14H77.5z"/><rect x="23" y="58.5" width="74" height="3" fill="#3b2412"/><rect x="53" y="54" width="14" height="12" rx="2" fill="#f5d061" stroke="#3b2412" stroke-width="1.5"/></svg><span class="lbl">Boardbox</span></div>
   <nav id="tabs">
     <a href="#spielen" data-t="spielen"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Spielen</span></a>
     <a href="#puzzles" data-t="puzzles"><svg class="ic"><use href="#i-puzzle"/></svg><span class="lbl">Puzzles</span></a>
