@@ -1009,7 +1009,10 @@ function loadCfg(){
   const c=store.items.cfg;if(c)for(const k of Object.keys(S.cfg))if(c[k]!=null)S.cfg[k]=c[k];
   if(!S.cfg.name&&MY.name)S.cfg.name=MY.name;
   boardBg();$('#aname').value=$('#pname').value=S.cfg.name;$('#ssound').checked=!!S.cfg.sound;
-  for(const id of CFGSEL)$('#s'+id).value=S.cfg[id];for(const id of CFGTOG)$('#s'+id).checked=!!S.cfg[id];uiApply();boardCfg();langApply();
+  for(const id of CFGSEL)$('#s'+id).value=S.cfg[id];for(const id of CFGTOG)$('#s'+id).checked=!!S.cfg[id];
+  // Figurenfarbe ohne Eintrag in der Auswahl (Modul entfernt, Kauf gelöscht): Standard anzeigen und verwenden
+  if($('#spcol').value!==S.cfg.pcol)$('#spcol').value=S.cfg.pcol='std';
+  uiApply();boardCfg();langApply();
 }
 // Brettbild als SVG: Felder plus Holzmaserung aus Rauschen
 function boardSvg(t){
@@ -2419,6 +2422,8 @@ var GM = (() => {
     if (g < item.price) return { ok: false, why: 'gems' };
     return { ok: true };
   }
+  // Kosmetik: feste ID, damit zwei Geräte ohne Abgleich nur einmal zahlen. Verbrauchsartikel: eine ID je Kauf (Kaufzeit steckt drin).
+  const buyId = (item, t, dev) => 'gbuy-' + (item.slot === 'freeze' || item.slot === 'potion' ? t + '-' + dev : item.id);
   const ge = (k, n) => t => (t[k] || 0) >= n;
   const B = (id, de, en, test) => ({ id, de, en, test });
   const BADGES = [
@@ -2437,15 +2442,16 @@ var GM = (() => {
   ];
   const CLAIM = { dq: (d, i) => 'dq-' + d + '-' + i, dc: d => 'dc-' + d, wq: (w, i) => 'wq-' + w + '-' + i, wc: w => 'wc-' + w, st: (s, n) => 'st-' + s + '-' + n, lv: L => 'lv-' + L, bd: id => 'bd-' + id };
   return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak,
-    G, DQ, WQ, quests, agg, qProg, perfWeeks, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, BADGES, CLAIM, goalOk, devId };
+    G, DQ, WQ, quests, agg, qProg, perfWeeks, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, BADGES, CLAIM, goalOk, devId };
 })();
 
 /* Teil 2: Oberfläche. Läuft nur im Browser, innerhalb des App-Moduls (nutzt store, S, H, ACT, toast, SND …). */
-if (typeof document !== 'undefined') (() => {
+// try: ein Laufzeitfehler im Modul darf den Start der App nicht verhindern (catch am Ende)
+if (typeof document !== 'undefined') (() => { try {
   const GM_I18N = {
     'Fortschritt': 'Progress', 'Heute': 'Today', 'Tagesziel': 'Daily goal', 'Tagesaufgaben': 'Daily quests', 'Wochenaufgaben': 'Weekly quests',
     'Saisonpass': 'Season pass', 'Shop': 'Shop', 'Abzeichen': 'Badges', 'Wochenrückblick': 'Weekly recap', 'Abholen': 'Claim',
-    'Ausrüsten': 'Equip', 'Ablegen': 'Unequip', 'Weiter': 'Continue', 'Neues Level': 'New level', 'Level #': 'Level #',
+    'Ausrüsten': 'Equip', 'Ablegen': 'Unequip', 'Neues Level': 'New level', 'Level #': 'Level #',
     'Flamme: # Tag · Rekord #': 'Streak: # day · best #', 'Flamme: # Tage · Rekord #': 'Streak: # days · best #',
     'Flammen-Schutz: #/#': 'Streak freezes: #/#', 'Urlaubsmodus an: verpasste Tage zählen nicht.': 'Vacation mode on: missed days don’t count.',
     'XP-Trank aktiv, noch # min': 'XP potion active, # min left', 'Aktiv, noch # min': 'Active, # min left', 'Vorrat #/#': 'Stock #/#',
@@ -2564,6 +2570,9 @@ if (typeof document !== 'undefined') (() => {
   function update() {
     const s = calc();
     if (s.c.on) {
+      // Modul wieder an (auch per Abgleich): die automatische Pause aus der Modul-aus-Zeit endet gestern
+      const auto = s.vac.filter(v => v.auto && v.to == null);
+      if (auto.length) return store.putMany(auto.map(v => ({ ...v, to: GM.shift(s.today, -1) })));
       const add = [], newL = [], newB = [];
       for (let L = 2; L <= s.lv.L; L++) if (!s.claimed.has(GM.CLAIM.lv(L))) { add.push(cl(GM.CLAIM.lv(L), { g: GM.G.lv })); newL.push(L); }
       const tot = { ...s.all.c, best: s.fl.best, L: s.lv.L, crsDone: crsDone(), perfWeek: GM.perfWeeks(s.days) };
@@ -2587,7 +2596,7 @@ if (typeof document !== 'undefined') (() => {
     if (c.on) sd.innerHTML = `<span class="gm-ring" style="--p:${gmPct(s.lv.into, s.lv.need)}"><b>${s.lv.L}</b></span><span class="gm-sv">`
       + (c.flames ? `<span class="gm-fl${s.tday.xp >= s.goal ? ' on' : ''}"><i>🔥</i>${s.fl.n}</span>` : '')
       + (c.shop ? `<span class="gm-gem"><i>💎</i>${s.gems}</span>` : '') + (s.boost ? '<span class="gm-x2">×2</span>' : '') + '</span>';
-    for (const el of document.querySelectorAll('[data-gm]')) { const k = el.dataset.gm; if (k === 'goal') el.value = String(c.goal); else el.checked = k === 'vac' ? s.vac.some(v => v.to == null) : !!c[k]; }
+    for (const el of document.querySelectorAll('[data-gm]')) { const k = el.dataset.gm; if (k === 'goal') el.value = String(c.goal); else el.checked = k === 'vac' ? s.vac.some(v => v.to == null && !v.auto) : !!c[k]; }
     // Neu zeichnen (nach jedem Abholen und jede Minute), ohne dass die Saisonpass-Leiste an den Anfang springt
     if (S.tab === 'fortschritt') { if (!c.on) return setHash('spielen'); const sl = $('#gm-body .gm-pass')?.scrollLeft || 0; $('#gm-body').innerHTML = gmBody(s); const ps = $('#gm-body .gm-pass'); if (ps) ps.scrollLeft = sl; }
   }
@@ -2629,7 +2638,7 @@ if (typeof document !== 'undefined') (() => {
       h += `<h3>Saisonpass</h3><p class="hint">Stufe ${s.tier} von 30 · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</p><div class="gm-qt"><small>${into} / 60 XP bis zur nächsten Stufe</small>${gmBar(gmPct(into, 60))}</div><div class="gm-pass">`
         + GM.TIERS.map((T, i) => {
           const k = i + 1, cid = GM.CLAIM.st(s.season, k), got = s.claimed.has(cid), open = k <= s.tier, it = T.item != null ? item(items[T.item]) : null;
-          return `<div class="gm-tier${got ? ' got' : open ? ' open' : ''}"${it ? ` title="${esc(LG(it.de, it.en))}"` : ''}><small class="notr">${k}</small>${it ? ico(it) : '<i class="gm-ico notr">💎</i>'}${it ? '' : `<b class="notr">${T.g}</b>`}`
+          return `<div class="gm-tier${got ? ' got' : open ? ' open' : ''}"${it ? ` title="${esc(LG(it.de, it.en))}"` : ''}><small class="notr">${k}</small>${it ? ico(it) : `<i class="gm-ico notr">${c.shop ? '💎' : '🎁'}</i>`}${it || !c.shop ? '' : `<b class="notr">${T.g}</b>`}`
             + (got ? '<span class="gm-ok">✓</span>' : open ? `<button type="button" class="grn" data-a="gm_claim" data-id="${cid}">Abholen</button>` : '') + '</div>';
         }).join('') + '</div><p class="hint">Nicht abgeholte Stufen verfallen am Monatsende. Die Saison-Teile kommen danach in den Shop.</p>';
     }
@@ -2685,14 +2694,14 @@ if (typeof document !== 'undefined') (() => {
     const r = reward(s, cid); if (!r) return;
     store.put(cl(cid, r));
     if (s.c.snd) SND.play('ok');
-    if (r.item) { const it = item(r.item); toast(LG('Neu: ' + it.de, 'New: ' + it.en)); } else if (s.c.toasts) gmPop('+' + r.g + ' 💎');
+    if (r.item) { const it = item(r.item); toast(LG('Neu: ' + it.de, 'New: ' + it.en)); } else if (s.c.toasts && s.c.shop) gmPop('+' + r.g + ' 💎');
   };
   ACT.gm_buy = b => {
     const s = calc(), it = item(b.dataset.id); if (!it || !s.c.on || !s.c.shop) return;
     if (GM.seasonItems(s.season).includes(it.id) && !s.owned.has(it.id)) return;
     const v = GM.canBuy(it, s.gems, [...s.owned], s.stock);
     if (!v.ok) return toast(v.why === 'gems' ? LG('Nicht genug Gems.', 'Not enough gems.') : v.why === 'full' ? LG('Vorrat voll (höchstens 2).', 'Stock full (max 2).') : LG('Schon gekauft.', 'Already bought.'));
-    const t = Date.now(), add = [{ id: 'gbuy-' + t + '-' + dev, kind: 'gbuy', item: it.id, g: it.price }];
+    const t = Date.now(), add = [{ id: GM.buyId(it, t, dev), kind: 'gbuy', item: it.id, g: it.price }];
     if (it.id === 'potion') add.push({ id: 'gboost-' + t, kind: 'gboost', until: Math.max(t, s.boost) + 15 * 60e3 });
     store.putMany(add);
     if (s.c.snd) SND.play('ok');
@@ -2720,7 +2729,7 @@ if (typeof document !== 'undefined') (() => {
     const k = e.target.dataset?.gm; if (!k) return;
     const c = cfg(), today = GM.day(Date.now());
     if (k === 'vac') {
-      const cur = lst('gvac').find(v => v.to == null);
+      const cur = lst('gvac').find(v => v.to == null && !v.auto);
       if (e.target.checked && !cur) store.put({ id: 'gvac-' + today, kind: 'gvac', from: today, to: null });
       if (!e.target.checked && cur) store.put({ ...cur, to: GM.shift(today, -1) });
       return;
@@ -2728,15 +2737,19 @@ if (typeof document !== 'undefined') (() => {
     const v = k === 'goal' ? +e.target.value : e.target.checked;
     store.put({ ...c, id: 'gcfg', kind: 'gcfg', [k]: v });
     if (k === 'goal') { const own = live('gday-' + today + '-' + dev); if (own) store.put({ ...own, goal: v }); }
+    // Modul aus: ohne XP-Erfassung wären alle Tage verpasst, darum pausiert die Flamme (update() beendet die Pause beim Einschalten)
+    if (k === 'on' && !v && !lst('gvac').some(x => x.to == null)) store.put({ id: 'gvac-' + today + '-auto', kind: 'gvac', from: today, to: null, auto: 1 });
     if (k === 'on' && S.tab === 'fortschritt' && !v) setHash('spielen');
   });
 
   // ---------- Einhängen: Laden, jede Datenänderung, Namensleisten ----------
-  const sInit = store.init, sLocal = store.local, oBars = bars;
-  store.init = function () { sInit.call(this); reg(); later(); };
-  store.local = function () { sLocal.call(this); reg(); later(); };
+  // Fehler des Moduls bleiben im Modul: Speichern, Hochladen und Namensleisten des Kerns laufen weiter
+  const sInit = store.init, sLocal = store.local, oBars = bars, safe = f => { try { f(); } catch (e) { console.warn('gami', e); } };
+  store.init = function () { sInit.call(this); safe(() => { reg(); later(); }); };
+  store.local = function () { sLocal.call(this); safe(() => { reg(); later(); }); };
   bars = function (ch) {
     oBars(ch);
+    safe(() => {
     const c = cfg(), e = eq(), own = ownedNow(), fr = c.on && own.has(e.frame) && item(e.frame), ti = c.on && own.has(e.title) && item(e.title);
     if (!fr && !ti) return;
     const nm = H[S.tab]?.names?.() || {}, me0 = S.cfg.name || 'Du', bot = S.orient === 'white' ? 'w' : 'b';
@@ -2746,9 +2759,10 @@ if (typeof document !== 'undefined') (() => {
       if (fr) { b.classList.add('gm-frame'); b.style.setProperty('--gmf', fr.data.c); }
       if (ti) b.insertAdjacentHTML('afterend', `<small class="gm-title notr">${esc(LG(ti.data.de, ti.data.en))}</small>`);
     }
+    });
   };
   setInterval(later, 60e3);
-})();
+} catch (e) { console.warn('gami', e); } })();
 /*GAMI:END*/
 
 /* ---------- Start ---------- */
