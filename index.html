@@ -399,7 +399,7 @@ main.wide .pb{overflow:visible}
 .gm-ok{flex:none;padding:0 10px;color:var(--grn);font-size:18px;font-weight:800}
 .gm-ico{flex:none;width:30px;height:30px;display:grid;place-items:center;font-size:20px;border-radius:6px}
 .gm-sw{border:1px solid #0005}
-.gm-fr{border:3px solid var(--c);border-radius:8px}
+.gm-fr{border:3px solid var(--gmf);border-radius:8px}
 .gm-pp{grid-template-columns:1fr 1fr;width:40px}.gm-pp .pc{width:20px;height:20px}
 .gm-pass{display:grid;grid-auto-flow:column;grid-auto-columns:78px;gap:6px;margin-top:10px;padding-bottom:6px;overflow-x:auto}
 .gm-tier{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 4px;border-radius:10px;background:var(--sf);text-align:center;font-weight:800;opacity:.5}
@@ -407,8 +407,9 @@ main.wide .pb{overflow:visible}
 .gm-tier.got{background:#7da84a26}
 .gm-tier small{color:var(--mute);font-size:11px}
 .gm-tier button{min-height:30px;padding:0 8px;font-size:12px}
-.gm-shop{display:grid;gap:8px}
-.gm-it{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:var(--sf)}
+.gm-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.gm-it{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:var(--sf);border:1px solid transparent;transition:border-color .2s}
+.gm-it.on{border-color:var(--gold)}
 .gm-it button.on{background:#f3eee7;color:#1d1916}
 .gm-rc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:140px}
 .gm-rc>div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:end;font-size:12px}
@@ -421,8 +422,16 @@ main.wide .pb{overflow:visible}
 .pbar .gm-title{color:var(--gold)}
 
 /* Einblendungen */
-#gm-pop{position:fixed;left:50%;bottom:84px;z-index:60;padding:6px 14px;border-radius:99px;background:var(--gold);color:#1d1916;font-weight:800;pointer-events:none;transform:translateX(-50%);zoom:var(--z);animation:gm-up 1.3s ease-out forwards}
-@keyframes gm-up{0%{opacity:0;translate:0 10px}15%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 -18px}}
+/* Kleine Popups: unten verankert, ein neues schiebt die alten über die Startlücke (margin) sanft nach oben */
+#gm-pops{position:fixed;left:50%;bottom:84px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%);zoom:var(--z);pointer-events:none}
+.gm-pop{padding:6px 14px;border-radius:99px;background:var(--pan);color:var(--ink);border:1px solid var(--line);font-weight:800;white-space:nowrap;box-shadow:0 6px 20px #0006;animation:gm-pin .25s cubic-bezier(.2,.9,.3,1.25) both}
+.gm-pop.xp{background:var(--gold);color:#1d1916;border-color:transparent}
+.gm-pop.ch{background:#6d28d9;color:#fff;border-color:transparent}
+.gm-pop.q{background:#2f6b3a;color:#fff;border-color:transparent}
+.gm-pop.mo{padding:10px 18px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;border-color:transparent;font-size:16px}
+.gm-pop.out{animation:gm-pout .25s ease forwards}
+@keyframes gm-pin{from{opacity:0;transform:translateY(10px) scale(.9);margin-top:-38px}}
+@keyframes gm-pout{to{opacity:0;transform:translateY(-8px) scale(.96)}}
 #gm-lv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0009;overflow:hidden}
 #gm-lv[hidden]{display:none}
 .gm-card{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;padding:26px 34px;border:1px solid var(--line);border-radius:16px;background:var(--pan);text-align:center;zoom:var(--z);box-shadow:0 20px 60px #000a}
@@ -430,6 +439,79 @@ main.wide .pb{overflow:visible}
 .gm-lvn{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--gold),#f5d68a,var(--gold));color:#1d1916;font-size:38px;font-weight:900}
 .gm-cf{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:gm-fall 2.2s linear forwards}
 @keyframes gm-fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Kisten: Liste im Tab, Level-Karte, Öffnen (Phase 4) */
+.gm-chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}
+.gm-chb{display:grid;justify-items:center;gap:2px;min-height:0;padding:10px 6px;border-radius:12px;background:var(--sf);box-shadow:none;font-size:13px;transition:transform .15s,background .15s}
+.gm-chb:hover{transform:translateY(-2px);background:var(--sf2)}
+.gm-chb .gm-chsvg{width:64px}
+.gm-chb small{color:var(--mute);font-size:11px;font-weight:700}
+.gm-chb.r-selten b{color:#7fb2ff}.gm-chb.r-episch b{color:#c9a2ff}
+.gm-mini .gm-chsvg{width:28px}
+.gm-chsvg{display:block;height:auto;overflow:visible}
+.gm-chsvg .lid{transform-box:fill-box;transform-origin:0 100%}
+.gm-lvch{display:grid;justify-items:center;gap:2px}.gm-lvch .gm-chsvg{width:56px}
+.r-normal{--ray:#f5d68a66}.r-selten{--ray:#7fb2ff77}.r-episch{--ray:#e2b8ff88}
+#gm-ch{position:fixed;inset:0;z-index:72;display:grid;place-items:center;background:#000a;overflow:hidden}
+#gm-ch[hidden]{display:none}
+.gm-chc{min-width:min(340px,90vw);max-width:94vw}
+.gm-chest{position:relative;display:grid;place-items:center;width:130px;height:112px;margin:4px 0}
+.gm-chest .gm-chsvg{position:relative;width:112px}
+.gm-chc .lid{transform:rotate(-26deg) translate(-3px,-12px)}
+.gm-rays{position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(var(--ray) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)}
+.gm-loot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:112px;max-width:480px}
+.gm-lc{display:grid;justify-items:center;align-content:start;gap:3px;width:112px;padding:10px 6px;border-radius:12px;background:var(--sf);font-size:13px;font-weight:800}
+.gm-lc .gm-ico{width:40px;height:40px;font-size:26px}
+.gm-lc small{color:var(--mute);font-size:11px;text-transform:none;letter-spacing:0}
+#gm-ch.fx{animation:gm-fade .2s ease}
+#gm-ch.fx .gm-chest{animation:gm-in .3s cubic-bezier(.2,.9,.3,1.3) both,gm-shake .45s ease-in-out .3s}
+#gm-ch.fx .lid{animation:gm-lid .3s cubic-bezier(.2,.8,.3,1.25) .78s both}
+#gm-ch.fx .gm-rays{animation:gm-rays .35s ease-out .8s both,gm-spin 14s linear 1.15s infinite}
+#gm-ch.fx .gm-lc{animation:gm-lin .3s cubic-bezier(.2,.9,.3,1.25) calc(.95s + var(--i) * .12s) both}
+#gm-ch.fx .gm-chc>button{animation:gm-fade .25s ease 1.3s both}
+@keyframes gm-in{from{opacity:0;transform:scale(.6)}}
+@keyframes gm-shake{20%,60%{rotate:-6deg}40%,80%{rotate:6deg}}
+@keyframes gm-lid{from{transform:none}}
+@keyframes gm-rays{from{opacity:0;scale:.3}}
+@keyframes gm-spin{to{rotate:360deg}}
+@keyframes gm-lin{from{opacity:0;transform:translateY(14px) scale(.85)}}
+
+/* Shop: Kategorien, Vorschau-Knopf */
+.gm-cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.gm-cats button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--sf);box-shadow:none;font-size:13px;transition:background .15s,color .15s}
+.gm-cats button.on{background:var(--gold);color:#1d1916}
+.gm-pv{flex:none;min-height:0;padding:0;background:none;box-shadow:none;border-radius:8px;outline-offset:2px}
+.gm-pv:hover .gm-ico{transform:scale(1.12)}
+.gm-pv .gm-ico{transition:transform .15s}
+
+/* Animierte Rahmen, Flamme, Banner, Spur */
+@property --gmf{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@keyframes gm-fa1{0%,100%{--gmf:#f43f5e}25%{--gmf:#f59e0b}50%{--gmf:#22c55e}75%{--gmf:#3b82f6}}
+@keyframes gm-fa2{0%,100%{--gmf:#facc15}45%{--gmf:#fff7c2}55%{--gmf:#fde047}}
+.gm-fa1{animation:gm-fa1 4s linear infinite}.gm-fa2{animation:gm-fa2 1.2s ease-in-out infinite}
+.gm-fla{animation:gm-hue 3s linear infinite}
+@keyframes gm-hue{to{filter:hue-rotate(360deg)}}
+@keyframes gm-pan{to{background-position:100% 100%}}
+#pr-lv .gm-title{color:var(--gold);font-size:13px}
+
+/* Effekte auf dem Brett: Schlagen, Matt */
+.gm-fx{position:absolute;width:12.5%;height:12.5%;z-index:5;pointer-events:none}
+.gm-fx i{position:absolute;left:50%;top:50%;width:var(--w);height:var(--w);margin:calc(var(--w) / -2);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);animation:gm-burst .6s cubic-bezier(.15,.7,.3,1) var(--dl) both}
+.gm-fx i.sq{border-radius:1px;box-shadow:none}
+@keyframes gm-burst{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}8%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) rotate(var(--r)) scale(.3)}}
+.gm-fx b{position:absolute;inset:0;border:3px solid var(--c);border-radius:50%;animation:gm-ring .55s ease-out var(--dl,0s) both}
+@keyframes gm-ring{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(var(--s,2.4))}}
+.gm-fxl{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.gm-star{position:absolute;top:-8%;color:var(--c);font-style:normal;text-shadow:0 0 8px var(--c);animation:gm-drop 1.4s ease-in var(--dl) both}
+@keyframes gm-drop{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--s) * 1.05)) rotate(220deg)}}
+#bw.gm-shake{animation:gm-quake .5s ease-in-out}
+@keyframes gm-quake{20%{translate:-6px 2px}40%{translate:5px -3px}60%{translate:-4px 1px}80%{translate:3px 0}}
+
+/* Weniger Bewegung im System: alles ruhig, Popups ohne Gleiten */
+@media (prefers-reduced-motion:reduce){
+  .gm-pop,.gm-pop.out,#gm-ch *,.gm-fa1,.gm-fa2,.gm-fla,.prme,.avt,cg-board square.last-move,.gm-fl i{animation:none!important}
+  .gm-chb,.gm-cats button,.gm-pv .gm-ico{transition:none}
+}
 
 /* Wochenrückblick: Karten (beim ersten Öffnen einer neuen Woche) und Abschnitt im Profil */
 #gm-rcv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0009}
@@ -978,8 +1060,8 @@ const SND=(()=>{
       ok:R(.5,(a,sr)=>{N(a,sr,0,hi*.67);N(a,sr,.09,hi)},.6),
       end:R(.9,(a,sr)=>[.5,.63,.75,1].forEach((x,i)=>N(a,sr,i*.1,hi*x)),.6)};
   }
-  // force: Probehören in den Einstellungen, auch wenn die Töne aus sind
-  return {sets:Object.keys(SETS),reset(){B=null},play(k,force){if(!S.cfg.sound&&!force)return;try{
+  // force: Probehören in den Einstellungen, auch wenn die Töne aus sind. add: Klang-Pakete aus dem Motivations-Modul
+  return {get sets(){return Object.keys(SETS)},add(k,v){SETS[k]=v;B=null},reset(){B=null},play(k,force){if(!S.cfg.sound&&!force)return;try{
     if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
     if(!B)make();ac.resume();if(!B[k])return;
     const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B[k];
@@ -2580,31 +2662,31 @@ var GM = (() => {
   function devId(ls) { try { const s = ls(); let d = s.getItem('schachtrainer.dev'); if (!d) { d = rid(); s.setItem('schachtrainer.dev', d); } return d; } catch { return rid(); } }
 
   // ---------- Aufgaben, Gems, Saisonpass, Shop ----------
-  const G = { lv: 25, dq: 10, dc: 15, wq: 30, wc: 50 };
+  const G = { dq: 5, wq: 15, dup: 20 }; // Phase 4: Gems etwa halbiert; Truhen und Level-ups geben Kisten
   const h32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
   const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const shuffle = (arr, seed) => { const r = rng(h32(seed)), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const Q = (id, k, t, g, de, en) => ({ id, k, t, g, de, en });
   const DQ = [
-    Q('xp30', 'xp', 30, 10, 'Verdiene 30 XP', 'Earn 30 XP'),
-    Q('xp50', 'xp', 50, 10, 'Verdiene 50 XP', 'Earn 50 XP'),
-    Q('xp80', 'xp', 80, 10, 'Verdiene 80 XP', 'Earn 80 XP'),
-    Q('pz5', 'pzok', 5, 10, 'Löse 5 Puzzles ohne Hilfe', 'Solve 5 puzzles without help'),
-    Q('pz10', 'pzok', 10, 10, 'Löse 10 Puzzles ohne Hilfe', 'Solve 10 puzzles without help'),
-    Q('crs3', 'crs', 3, 10, 'Übe 3 Kurslinien', 'Practise 3 course lines'),
-    Q('new1', 'crsnew', 1, 10, 'Lerne 1 neue Kurslinie', 'Learn 1 new course line'),
-    Q('plan5', 'planok', 5, 10, 'Beantworte 5 Plan-Fragen richtig', 'Answer 5 plan questions correctly'),
-    Q('bot1', 'bot', 1, 10, 'Spiele 1 Bot-Partie', 'Play 1 bot game'),
-    Q('ko15', 'koordBest', 15, 10, 'Triff 15 Koordinaten in einem Lauf', 'Hit 15 coordinates in one run'),
+    Q('xp30', 'xp', 30, G.dq, 'Verdiene 30 XP', 'Earn 30 XP'),
+    Q('xp50', 'xp', 50, G.dq, 'Verdiene 50 XP', 'Earn 50 XP'),
+    Q('xp80', 'xp', 80, G.dq, 'Verdiene 80 XP', 'Earn 80 XP'),
+    Q('pz5', 'pzok', 5, G.dq, 'Löse 5 Puzzles ohne Hilfe', 'Solve 5 puzzles without help'),
+    Q('pz10', 'pzok', 10, G.dq, 'Löse 10 Puzzles ohne Hilfe', 'Solve 10 puzzles without help'),
+    Q('crs3', 'crs', 3, G.dq, 'Übe 3 Kurslinien', 'Practise 3 course lines'),
+    Q('new1', 'crsnew', 1, G.dq, 'Lerne 1 neue Kurslinie', 'Learn 1 new course line'),
+    Q('plan5', 'planok', 5, G.dq, 'Beantworte 5 Plan-Fragen richtig', 'Answer 5 plan questions correctly'),
+    Q('bot1', 'bot', 1, G.dq, 'Spiele 1 Bot-Partie', 'Play 1 bot game'),
+    Q('ko15', 'koordBest', 15, G.dq, 'Triff 15 Koordinaten in einem Lauf', 'Hit 15 coordinates in one run'),
   ];
   const WQ = [
-    Q('gd5', 'goalDays', 5, 30, 'Erreiche an 5 Tagen dein Tagesziel', 'Reach your daily goal on 5 days'),
-    Q('xp400', 'xp', 400, 30, 'Verdiene 400 XP', 'Earn 400 XP'),
-    Q('new5', 'crsnew', 5, 30, 'Lerne 5 neue Kurslinien', 'Learn 5 new course lines'),
-    Q('pz40', 'pzok', 40, 30, 'Löse 40 Puzzles ohne Hilfe', 'Solve 40 puzzles without help'),
-    Q('win2', 'botwin', 2, 30, 'Gewinne 2 Bot-Partien', 'Win 2 bot games'),
-    Q('plan20', 'planok', 20, 30, 'Beantworte 20 Plan-Fragen richtig', 'Answer 20 plan questions correctly'),
-    Q('crs15', 'crs', 15, 30, 'Übe 15 Kurslinien', 'Practise 15 course lines'),
+    Q('gd5', 'goalDays', 5, G.wq, 'Erreiche an 5 Tagen dein Tagesziel', 'Reach your daily goal on 5 days'),
+    Q('xp400', 'xp', 400, G.wq, 'Verdiene 400 XP', 'Earn 400 XP'),
+    Q('new5', 'crsnew', 5, G.wq, 'Lerne 5 neue Kurslinien', 'Learn 5 new course lines'),
+    Q('pz40', 'pzok', 40, G.wq, 'Löse 40 Puzzles ohne Hilfe', 'Solve 40 puzzles without help'),
+    Q('win2', 'botwin', 2, G.wq, 'Gewinne 2 Bot-Partien', 'Win 2 bot games'),
+    Q('plan20', 'planok', 20, G.wq, 'Beantworte 20 Plan-Fragen richtig', 'Answer 20 plan questions correctly'),
+    Q('crs15', 'crs', 15, G.wq, 'Übe 15 Kurslinien', 'Practise 15 course lines'),
   ];
   // n Aufgaben pro Seed (Tag oder Woche), nie zwei mit derselben Größe
   function quests(seed, pool, n = 3) {
@@ -2637,11 +2719,11 @@ var GM = (() => {
   const sum = a => a.reduce((s, x) => s + (+x.g || 0), 0);
   const gems = (claims, buys) => Math.max(0, sum(claims) - sum(buys));
   const tier = sxp => Math.min(30, Math.floor(sxp / 60));
-  const TIERS = Array.from({ length: 30 }, (_, i) => (i + 1) % 5 ? { g: [10, 20, 30, 40][i % 5] } : { item: (i + 1) / 5 - 1 });
+  const TIERS = Array.from({ length: 30 }, (_, i) => (i + 1) % 5 ? { g: [5, 10, 15, 20][i % 5] } : { item: (i + 1) / 5 - 1 });
   const I = (id, slot, price, de, en, data = {}) => ({ id, slot, price, de, en, data });
   const SHOP = [
-    I('freeze', 'freeze', 60, 'Flammen-Schutz', 'Streak freeze'),
-    I('potion', 'potion', 50, 'XP-Trank (15 min doppelte XP)', 'XP potion (15 min double XP)'),
+    I('freeze', 'freeze', 300, 'Flammen-Schutz', 'Streak freeze'),
+    I('potion', 'potion', 180, 'XP-Trank (15 min doppelte XP)', 'XP potion (15 min double XP)'),
     I('b-nacht', 'board', 250, 'Brett Mitternacht', 'Midnight board', { l: '#c9d3e3', d: '#4a5f86' }),
     I('b-minze', 'board', 250, 'Brett Minze', 'Mint board', { l: '#e4f3ea', d: '#6fae8f' }),
     I('b-sand', 'board', 250, 'Brett Sand', 'Sand board', { l: '#f4e8cf', d: '#c9a46a' }),
@@ -2665,9 +2747,44 @@ var GM = (() => {
     I('fl-blau', 'flame', 100, 'Blaue Flamme', 'Blue flame', { f: 'hue-rotate(190deg)' }),
     I('fl-gruen', 'flame', 100, 'Grüne Flamme', 'Green flame', { f: 'hue-rotate(95deg)' }),
     I('fl-lila', 'flame', 100, 'Violette Flamme', 'Violet flame', { f: 'hue-rotate(250deg)' }),
+    // Phase 4: neue Teile nur hinten anhängen (die Saison 2026-12 zieht aus den ersten 23 Kosmetik-Teilen)
+    I('ps-kristall', 'pset', 450, 'Figuren Kristall', 'Crystal pieces', { w: ['#eef8ff', '#3b7dd8', '#9bd4ff'], b: ['#1d2b4f', '#8fc8ff', '#4f8ff0'] }),
+    I('ps-neon', 'pset', 450, 'Figuren Neon', 'Neon pieces', { w: ['#d9fdff', '#00b8d9', '#00e5ff'], b: ['#2a0b36', '#ff3fd2', '#ff9cf0'], glow: 1 }),
+    I('ps-bonbon', 'pset', 400, 'Figuren Bonbon', 'Candy pieces', { w: ['#fff4f9', '#e0679f', '#ffc94d'], b: ['#6d3fa6', '#2b1640', '#ff9ed2'] }),
+    I('b-sterne', 'board', 400, 'Brett Sternennacht', 'Starry night board', { l: '#c9cbef', d: '#2a2f6b', anim: 'sterne' }),
+    I('b-lava', 'board', 400, 'Brett Lava', 'Lava board', { l: '#f3dcc2', d: '#a3361c', anim: 'lava' }),
+    I('b-ozean', 'board', 400, 'Brett Ozean', 'Ocean board', { l: '#d5f1f4', d: '#2f8aa6', anim: 'ozean' }),
+    I('tr-neon', 'trail', 150, 'Zug-Spur Neon', 'Neon move trail', { css: 'background-color:#00e5ff45;box-shadow:inset 0 0 14px #00e5ffcc' }),
+    I('tr-feuer', 'trail', 150, 'Zug-Spur Feuer', 'Fire move trail', { css: 'background:radial-gradient(circle,#ffb30088,#ff3d0040 70%);box-shadow:inset 0 0 12px #ff6a00aa' }),
+    I('tr-regen', 'trail', 200, 'Zug-Spur Regenbogen', 'Rainbow move trail', { css: 'background:linear-gradient(135deg,#ff4d4d77,#ffd24d77,#4dff8877,#4dc3ff77,#b84dff77);animation:gm-hue 3s linear infinite' }),
+    I('cp-funken', 'cap', 150, 'Schlag-Effekt Funken', 'Spark capture effect', { k: 'spark', cols: ['#ffd166', '#ff9f1c', '#fff3b0'] }),
+    I('cp-pixel', 'cap', 150, 'Schlag-Effekt Pixel', 'Pixel capture effect', { k: 'pixel', cols: ['#22d3ee', '#a855f7', '#f43f5e', '#84cc16'] }),
+    I('cp-welle', 'cap', 150, 'Schlag-Effekt Welle', 'Shockwave capture effect', { k: 'ring', cols: ['#ffffff', '#93c5fd'] }),
+    I('m-feuerwerk', 'mate', 250, 'Matt-Feuerwerk', 'Checkmate fireworks', { k: 'fw', cols: ['#f43f5e', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#fff1b8'] }),
+    I('m-sterne', 'mate', 250, 'Matt-Sternregen', 'Checkmate star shower', { k: 'stars', cols: ['#fde047', '#fff7c2', '#facc15'] }),
+    I('m-beben', 'mate', 250, 'Matt-Beben', 'Checkmate quake', { k: 'quake', cols: ['#ffffff', '#f87171'] }),
+    // Klang-Pakete im Format der Klang-Sets des Kerns (SND): T Aufsetzen, C Schlagen, tone Signaltöne in Lage hi/lo
+    I('k-arcade', 'sound', 250, 'Klang Arcade', 'Arcade sounds', { snd: { T: [[880, 1, .012], [2640, .33, .01], [4400, .2, .008], [6160, .14, .006]], C: [[587, 1, .02], [1761, .33, .015], [2935, .2, .01]], nz: 0, tone: f => [[f, 1, .07], [f * 3, .33, .06], [f * 5, .2, .05]], hi: 1047, lo: 262 } }),
+    I('k-glas', 'sound', 250, 'Klang Glas', 'Glass sounds', { snd: { T: [[2489, 1, .06], [3951, .45, .035], [6271, .2, .02]], C: [[3322, 1, .05], [5274, .5, .03], [7040, .25, .015]], nz: .15, nf: 7000, rv: .35, tone: f => [[f, 1, .18], [f * 2.72, .25, .06]], hi: 1568, lo: 523 } }),
+    I('k-trommel', 'sound', 250, 'Klang Trommel', 'Drum sounds', { snd: { T: [[150, 1, .035], [310, .55, .02], [640, .25, .008]], C: [[220, 1, .045], [460, .6, .025], [900, .3, .01]], nz: .7, nf: 1200, rv: .15, tone: f => [[f, 1, .09], [f * 1.5, .35, .04]], hi: 784, lo: 196 } }),
+    I('f-regen', 'frame', 250, 'Rahmen Regenbogen', 'Rainbow frame', { c: '#e879f9', a: 1 }),
+    I('f-blitz', 'frame', 200, 'Rahmen Blitz', 'Lightning frame', { c: '#facc15', a: 2 }),
+    I('bn-galaxie', 'banner', 200, 'Banner Galaxie', 'Galaxy banner', { bg: 'radial-gradient(1.5px 1.5px at 18% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 68% 62%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 86% 22%,#fffc 50%,transparent),radial-gradient(1px 1px at 42% 82%,#fffa 50%,transparent),linear-gradient(135deg,#1b1347,#4b1d6e 55%,#0c4a6e)' }),
+    I('bn-abend', 'banner', 150, 'Banner Abendrot', 'Sunset banner', { bg: 'linear-gradient(160deg,#ff7e5f,#feb47b 45%,#7b4397)' }),
+    I('bn-dschungel', 'banner', 150, 'Banner Dschungel', 'Jungle banner', { bg: 'radial-gradient(circle at 85% 15%,#d9f99d55,transparent 40%),linear-gradient(135deg,#064e3b,#15803d 55%,#65a30d)' }),
+    I('bn-brett', 'banner', 150, 'Banner Schachbrett', 'Chessboard banner', { bg: 'conic-gradient(#ffffff14 25%,transparent 0 50%,#ffffff14 0 75%,transparent 0) 0 0/28px 28px,linear-gradient(135deg,#334155,#0f172a)' }),
+    I('bn-polar', 'banner', 250, 'Banner Polarlicht', 'Aurora banner', { bg: 'linear-gradient(120deg,#0b3d2e,#1fa37a,#5b2a86,#14532d,#0b3d2e) 0 0/300% 300%', a: 1 }),
+    I('t-bauer', 'title', 100, 'Titel „Bauern-Held“', 'Title “Pawn hero”', { de: 'Bauern-Held', en: 'Pawn hero' }),
+    I('t-ninja', 'title', 150, 'Titel „Springer-Ninja“', 'Title “Knight ninja”', { de: 'Springer-Ninja', en: 'Knight ninja' }),
+    I('t-turm', 'title', 150, 'Titel „Turm-Kommandant“', 'Title “Rook commander”', { de: 'Turm-Kommandant', en: 'Rook commander' }),
+    I('t-magier', 'title', 200, 'Titel „Matt-Magier“', 'Title “Checkmate wizard”', { de: 'Matt-Magier', en: 'Checkmate wizard' }),
+    I('t-rakete', 'title', 200, 'Titel „Schach-Rakete“', 'Title “Chess rocket”', { de: 'Schach-Rakete', en: 'Chess rocket' }),
+    I('fl-gold', 'flame', 150, 'Goldene Flamme', 'Golden flame', { f: 'sepia(1) saturate(3) brightness(1.15)' }),
+    I('fl-regen', 'flame', 250, 'Regenbogen-Flamme', 'Rainbow flame', { f: 'none', a: 1 }),
   ];
   const COS = SHOP.filter(x => x.slot !== 'freeze' && x.slot !== 'potion');
-  const seasonItems = s => shuffle(COS, 'season-' + s).slice(0, 6).map(x => x.id);
+  // shortcut: Saisons bis 2026-12 ziehen nur aus den 23 Teilen vor Phase 4, damit die laufende Saison gleich bleibt
+  const seasonItems = s => shuffle(s < '2027-01' ? COS.slice(0, 23) : COS, 'season-' + s).slice(0, 6).map(x => x.id);
   function canBuy(item, g, owned, st) {
     if (item.slot === 'freeze' && st >= 2) return { ok: false, why: 'full' };
     if (item.slot !== 'freeze' && item.slot !== 'potion' && owned.includes(item.id)) return { ok: false, why: 'owned' };
@@ -2676,9 +2793,59 @@ var GM = (() => {
   }
   // Kosmetik: feste ID, damit zwei Geräte ohne Abgleich nur einmal zahlen. Verbrauchsartikel: eine ID je Kauf (Kaufzeit steckt drin).
   const buyId = (item, t, dev) => 'gbuy-' + (item.slot === 'freeze' || item.slot === 'potion' ? t + '-' + dev : item.id);
-  const CLAIM = { dq: (d, i) => 'dq-' + d + '-' + i, dc: d => 'dc-' + d, wq: (w, i) => 'wq-' + w + '-' + i, wc: w => 'wc-' + w, st: (s, n) => 'st-' + s + '-' + n, lv: L => 'lv-' + L };
+  const CLAIM = { dq: (d, i) => 'dq-' + d + '-' + i, dc: d => 'dc-' + d, wq: (w, i) => 'wq-' + w + '-' + i, wc: w => 'wc-' + w, st: (s, n) => 'st-' + s + '-' + n, lv: L => 'lv-' + L, dg: d => 'dg-' + d, fl: n => 'fl-' + n };
+
+  // ---------- Kisten (Phase 4) ----------
+  // Die Seltenheit folgt aus der Kisten-ID: Level und Flamme fest, Tages- und Wochenkisten per Seed mit kleiner Chance auf mehr
+  function chestRar(cid) {
+    let m;
+    if ((m = cid.match(/^lv-(\d+)$/))) return +m[1] % 10 ? +m[1] % 5 ? 'normal' : 'selten' : 'episch';
+    if ((m = cid.match(/^fl-(\d+)$/))) return +m[1] >= 30 ? 'episch' : +m[1] >= 7 ? 'selten' : 'normal';
+    const u = rng(h32('rar-' + cid))();
+    if (cid.startsWith('wc-')) return u < .15 ? 'episch' : 'selten';
+    return u < .1 ? 'selten' : 'normal';
+  }
+  const RAR = { normal: { g: [6, 12], it: .15, b: .3, m: .12, bx: 1.5 }, selten: { g: [15, 25], it: .5, b: .35, m: .3, bx: 2 }, episch: { g: [35, 50], it: 1, b: .5, m: .4, bx: 2 } };
+  const dupG = it => Math.round(it.price / 5);
+  // Inhalt fest aus der Kisten-ID (zwei Geräte sehen dasselbe). Nur „schon besessen“ hängt vom Gerät ab: Doppeltes wird zu Gems.
+  function loot(cid, rar, owned) {
+    const R = RAR[rar] || RAR.normal, r = rng(h32('loot-' + cid)), o = { g: R.g[0] + Math.floor(r() * (R.g[1] - R.g[0] + 1)) };
+    if (r() < R.it) {
+      const pool = COS.filter(x => rar === 'episch' ? x.price >= 200 : rar === 'normal' ? x.price <= 150 : true), it = pool[Math.floor(r() * pool.length)];
+      if (owned.includes(it.id)) { o.dup = it.id; o.g += dupG(it); } else o.item = it.id;
+    }
+    const b = r();
+    if (b < R.b) o.bst = R.bx; else if (b < R.b + R.m) o.mo = 1;
+    return o;
+  }
+  const FLM = [3, 7, 30, 100];
+  // Fällige Kisten (noch nicht gebucht): Tagesziel, alle Tagesaufgaben, alle Wochenaufgaben, jedes Level ab 2, Flammen-Meilensteine
+  function chestsDue(s, claimed) {
+    const ids = [];
+    if (s.goalOk) ids.push(CLAIM.dg(s.today));
+    if (s.quests && s.dqDone) ids.push(CLAIM.dc(s.today));
+    if (s.quests && s.wqDone) ids.push(CLAIM.wc(s.wk));
+    for (let L = 2; L <= s.L; L++) ids.push(CLAIM.lv(L));
+    if (s.flames) for (const n of FLM) if (s.best >= n) ids.push(CLAIM.fl(n));
+    return ids.filter(id => !claimed.has(id));
+  }
+  // Booster: Faktor steht am Eintrag (alte Tränke ohne Faktor: ×2). Mehrere aktiv: der größte zählt.
+  const BX = [1.5, 2, 3], BMIN = 15, MORN = { x: 3, min: 10 };
+  function boostX(list, t) {
+    let x = 1, until = 0;
+    for (const b of list) {
+      const f = BX.includes(+b.x) ? +b.x : 2, u = +b.until || 0;
+      if ((+b.from || 0) <= t && t < u) { if (f > x) { x = f; until = u; } else if (f === x) until = Math.max(until, u); }
+    }
+    return { x, until };
+  }
+  // Booster aus einer Kiste: Start-Eintrag mit fester ID je Kiste, darum nur einmal nutzbar (auch auf zwei Geräten)
+  const useId = id => 'gboost-' + id.slice(7);
+  // Morgen-Booster: startet beim ersten Öffnen an einem späteren Tag als dem Tag, an dem die Kiste geöffnet wurde
+  const mornDue = (opens, boosts, today) => { const u = new Set(boosts.map(b => b.id)); return opens.filter(o => o.mo && DAY.test(o.d) && o.d < today && !u.has(useId(o.id))); };
   return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak,
-    G, DQ, WQ, quests, agg, qProg, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, CLAIM, goalOk, devId, ACTS, recap, recapDue };
+    G, DQ, WQ, quests, agg, qProg, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, CLAIM, goalOk, devId, ACTS, recap, recapDue,
+    chestRar, loot, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM };
 })();
 
 /* Teil 2: Oberfläche. Läuft nur im Browser, innerhalb des App-Moduls (nutzt store, S, H, ACT, toast, SND …). */
@@ -2705,11 +2872,15 @@ if (typeof document !== 'undefined') (() => { try {
     'XP letzte Woche': 'XP last week', 'Tagesziel an # von # Tagen': 'Daily goal on # of # days', 'Bester Tag': 'Best day', 'Am häufigsten': 'Most often',
     'Flamme': 'Streak', 'Rekord #': 'Best #', '# Tag': '# day', '# Tage': '# days', 'Neue Linien gelernt': 'New lines learned', '# Linien geübt': '# lines practised',
     'Nicht mehr zeigen': 'Don’t show again', 'Karten ansehen': 'Show cards', 'Wochenrückblick aus. In den Einstellungen kannst du ihn wieder einschalten.': 'Weekly recap off. You can switch it back on in the settings.',
+    'Kisten': 'Chests', 'Kisten und Booster': 'Chests and boosters', 'Hinweise (XP, Aufgaben, Kisten)': 'Pop-ups (XP, quests, chests)', 'Öffnen': 'Open', 'Starten': 'Start',
+    'Neu!': 'New!', 'Gems': 'Gems', 'Vorschau': 'Preview', 'Hilfen': 'Helpers', 'Bretter': 'Boards', 'Effekte': 'Effects', 'Klänge': 'Sounds', 'Profil': 'Profile',
+    'Kristall': 'Crystal', 'Neon': 'Neon', 'Bonbon': 'Candy', 'Sternennacht': 'Starry night', 'Lava': 'Lava', 'Ozean': 'Ocean', 'Arcade': 'Arcade', 'Glas': 'Glass', 'Trommel': 'Drums',
+    'Kisten gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.': 'You get chests for the daily goal, for all quests of a day or a week, for every level and for streak milestones.',
   };
   Object.assign(I18N, GM_I18N);
 
   // ---------- Zustand (nur konfliktfreie Einträge, alles andere wird berechnet) ----------
-  const DEF = { on: true, flames: true, goal: 50, quests: true, pass: true, shop: true, toasts: true, fx: true, snd: true, recap: true };
+  const DEF = { on: true, flames: true, goal: 50, quests: true, pass: true, shop: true, chests: true, toasts: true, fx: true, snd: true, recap: true };
   const live = id => { const v = store.items[id]; return v && !v.dead ? v : null; };
   // Gespeicherte Einstellungen können aus einer importierten Datei stammen: Ziel nur aus der Auswahl, Schalter als boolean
   const cfg = () => { const o = { ...DEF, ...(live('gcfg') || {}) }; for (const k in DEF) o[k] = k === 'goal' ? GM.goalOk(o[k]) : !!o[k]; return o; };
@@ -2726,10 +2897,13 @@ if (typeof document !== 'undefined') (() => { try {
     // Kauftag jedes Schutzes aus der Kauf-ID gbuy-<Zeit>-<Gerät>
     const fl = GM.streak(days, vac, buys.filter(b => b.item === 'freeze').map(b => GM.day(+String(b.id).split('-')[1] || 0)), today);
     const all = GM.agg(days, [...days.keys()]), sxp = GM.agg(days, [...days.keys()].filter(d => d.startsWith(season))).xp;
-    const boost = lst('gboost').reduce((m, b) => Math.max(m, b.until || 0), 0);
+    const boosts = lst('gboost'), claimed = new Set(claims.map(x => x.id.slice(7))), used = new Set(boosts.map(b => b.id));
+    // Kisten: gebucht (ch) und noch nicht geöffnet (op-…); geöffnete mit Booster, der noch nicht gestartet ist
+    const chests = claims.filter(x => x.ch && !claimed.has('op-' + x.id.slice(7))).sort((a, b) => (a.t || 0) - (b.t || 0)), opens = claims.filter(x => x.id.startsWith('gclaim-op-'));
     return { c, t, today, days, vac, buys, claims, stock: fl.stock, wk, wdays, season, all, sxp, tier: GM.tier(sxp),
-      fl, lv: GM.level(all.xp), gems: GM.gems(claims, buys), boost: boost > t ? boost : 0,
-      owned: ownedNow(), claimed: new Set(claims.map(x => x.id.slice(7))),
+      fl, lv: GM.level(all.xp), gems: GM.gems(claims, buys), bst: GM.boostX(boosts, t), boosts, chests, opens,
+      inv: opens.filter(o => o.bst && !used.has(GM.useId(o.id))), morn: opens.filter(o => o.mo && !used.has(GM.useId(o.id))),
+      owned: ownedNow(), claimed,
       tday: GM.agg(days, [today]), tweek: GM.agg(days, wdays), dq: GM.quests(today, GM.DQ), wq: GM.quests(wk, GM.WQ),
       goal: days.get(today)?.goal ?? c.goal };
   }
@@ -2749,63 +2923,109 @@ if (typeof document !== 'undefined') (() => { try {
     const c = cfg(), ev = e.detail; if (!c.on) return;
     let xp = GM.xpFor(ev); if (!xp) return;
     const t = Date.now(), d = GM.day(t), id = 'gday-' + d + '-' + dev;
-    if (lst('gboost').some(b => b.until > t)) xp *= 2;
+    const bx = GM.boostX(lst('gboost'), t).x; xp = Math.round(xp * bx);
     const v = live(id) || { id, kind: 'gday', d, goal: c.goal, xp: 0, c: {} };
     v.xp += xp; v.goal = c.goal; bump(v.c, ev);
     store.put(v);
-    if (c.toasts) gmPop('+' + xp + ' XP');
+    if (c.toasts) gmPop('+' + xp + ' XP' + (bx > 1 ? ' ' + xf(bx) : ''), 'xp');
   });
 
   // ---------- Kosmetik in den Kern eintragen (Bretter, Figurenfarben) ----------
+  // Eigene Figuren (Phase 4): flache, runde Formen im 45er-Raster; Farben je Set [Füllung, Linie, Akzent]
+  const PN = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+  const PS = {
+    P: "<circle cx='22.5' cy='13' r='5.5'/><path d='M15 36c0-7 3-11 5-13h5c2 2 5 6 5 13z'/><rect x='16.5' y='20.5' width='12' height='3.5' rx='1.75' class='a'/>",
+    R: "<path d='M14.5 36l1.5-17h13l1.5 17z'/><path d='M12 19v-9h4.5v3h3.5v-3h5v3h3.5v-3h4.5v9z'/><rect x='14' y='26' width='17' height='3' rx='1.5' class='a'/>",
+    N: "<path d='M14 36c0-7 4-10 7-13-4 1-8 2-10-1-1.5-2 0-4.5 2.5-6.5l5-5 1-4 3.5 3.5c8 1 12 7 11 16l-1 10z'/><circle cx='19' cy='14' r='1.6' class='e'/><path d='M24.5 11c4.5 2 7 6.5 7 12' class='l'/>",
+    B: "<path d='M15 36c0-5 3-7 4.5-9.5-5-4-4-11 3-17 7 6 8 13 3 17 1.5 2.5 4.5 4.5 4.5 9.5z'/><circle cx='22.5' cy='7' r='2.6'/><path d='M24.5 13.5l-4 5' class='l'/><rect x='17' y='25' width='11' height='3' rx='1.5' class='a'/>",
+    Q: "<path d='M13 36L10 15l6.5 8L17 11l4 10 1.5-13 1.5 13 4-10 .5 12 6.5-8-3 21z'/><circle cx='10' cy='14' r='2.4'/><circle cx='17' cy='10' r='2.4'/><circle cx='22.5' cy='7.5' r='2.4'/><circle cx='28' cy='10' r='2.4'/><circle cx='35' cy='14' r='2.4'/><rect x='13' y='29' width='19' height='3' rx='1.5' class='a'/>",
+    K: "<path d='M13 36c-1-8-2.5-14 2-16.5 3.5-2 6 .5 7.5 3.5 1.5-3 4-5.5 7.5-3.5 4.5 2.5 3 8.5 2 16.5z'/><path d='M21 4h3v3.5h3.5v3H24V17h-3v-6.5h-3.5v-3H21z'/><rect x='14' y='29' width='17' height='3' rx='1.5' class='a'/>",
+  };
+  const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, qa = s => s.replace(/"/g, '&quot;');
+  const psUrl = (it, c, k) => { const [f, s, a] = it.data[c], g = it.data.glow;
+    return svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45 45'><style>.a{fill:${a};stroke:none}.e{fill:${s};stroke:none}.l{fill:none;stroke:${a};stroke-width:2;stroke-linecap:round}<\/style>`
+      + (g ? "<defs><filter id='g' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='1.1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>" : '')
+      + `<g fill='${f}' stroke='${s}' stroke-width='1.6' stroke-linejoin='round'${g ? " filter='url(#g)'" : ''}>${PS[k]}<rect x='10' y='35' width='25' height='5' rx='2.5'/></g></svg>`); };
+  // Animierte Bretter: eigenes SVG mit SMIL-Animation (bei „weniger Bewegung“ ruhig)
+  const DK = Array.from({ length: 32 }, (_, i) => { const y = i >> 2, x = (i & 3) * 2 + (y & 1 ? 0 : 1); return `M${x} ${y}h1v1H${x}z`; }).join('');
+  function bsvg(it) {
+    const { l, d, anim } = it.data, mv = !matchMedia('(prefers-reduced-motion: reduce)').matches, A = s => mv ? s : '';
+    let defs = '', fill = d, top = '';
+    if (anim === 'lava') { fill = 'url(#g)'; defs = `<linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='4' y2='4' spreadMethod='reflect'><stop offset='0' stop-color='#6e1407'/><stop offset='.55' stop-color='${d}'/><stop offset='1' stop-color='#f07a2a'/>${A("<animateTransform attributeName='gradientTransform' type='translate' values='0 0;4 4;0 0' dur='9s' repeatCount='indefinite'/>")}</linearGradient>`; }
+    if (anim === 'ozean') { fill = 'url(#g)'; defs = `<linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='3' y2='1' spreadMethod='repeat'><stop offset='0' stop-color='${d}'/><stop offset='.5' stop-color='#4fc0d4'/><stop offset='1' stop-color='${d}'/>${A("<animateTransform attributeName='gradientTransform' type='translate' values='0 0;3 1' dur='6s' repeatCount='indefinite'/>")}</linearGradient>`; }
+    if (anim === 'sterne') { let a = 7; const R = () => (a = a * 16807 % 2147483647) / 2147483647;
+      top = Array.from({ length: 20 }, () => `<circle cx='${(R() * 8).toFixed(2)}' cy='${(R() * 8).toFixed(2)}' r='${(.03 + R() * .04).toFixed(3)}' fill='#fff' opacity='.75'>${A(`<animate attributeName='opacity' values='.1;1;.1' dur='${(1.8 + R() * 2.4).toFixed(1)}s' begin='${(R() * 2).toFixed(1)}s' repeatCount='indefinite'/>`)}</circle>`).join(''); }
+    return svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><defs>${defs}</defs><rect width='8' height='8' fill='${l}'/><path shape-rendering='crispEdges' fill='${fill}' d='${DK}'/>${top}</svg>`);
+  }
   const pcss = document.createElement('style'); pcss.id = 'gm-pcss';
   pcss.textContent = GM.SHOP.filter(x => x.slot === 'pcol').map(it =>
-    `body[data-pcol=gm-${it.id}] :is(.cg-wrap piece.white,[class*=pc-w]){filter:${it.data.w}}body[data-pcol=gm-${it.id}] :is(.cg-wrap piece.black,[class*=pc-b]){filter:${it.data.b}}`).join('');
+    `body[data-pcol=gm-${it.id}] :is(.cg-wrap piece.white,[class*=pc-w]){filter:${it.data.w}}body[data-pcol=gm-${it.id}] :is(.cg-wrap piece.black,[class*=pc-b]){filter:${it.data.b}}`).join('')
+    + GM.SHOP.filter(x => x.slot === 'pset').map(it => Object.keys(PN).map(k => ['w', 'b'].map(c =>
+      `body[data-pcol=gm-${it.id}] :is(.cg-wrap piece.${PN[k]}.${c === 'w' ? 'white' : 'black'},.pc-${c}${k}){background-image:${psUrl(it, c, k)}}`).join('')).join('')).join('');
   document.head.append(pcss);
-  const short = it => it.de.replace(/^(Brett|Figuren) /, '');
+  const short = it => it.de.replace(/^(Brett|Figuren|Klang) /, '');
   function reg() {
-    const own = ownedNow(), sel = $('#spcol');
+    const own = ownedNow();
     for (const it of GM.SHOP) {
       const k = 'gm-' + it.id;
       if (it.slot === 'board') { if (own.has(it.id)) BOARDS[k] = [it.data.l, it.data.d, 0, short(it)]; else delete BOARDS[k]; }
-      if (it.slot === 'pcol') {
-        const o = sel.querySelector(`option[value="${k}"]`);
+      if (it.slot === 'sound' && own.has(it.id)) SND.add?.(k, it.data.snd);
+      if (it.slot === 'pcol' || it.slot === 'pset' || it.slot === 'sound') {
+        const sel = $(it.slot === 'sound' ? '#ssnd' : '#spcol'), o = sel.querySelector(`option[value="${k}"]`);
         if (own.has(it.id) && !o) sel.insertAdjacentHTML('beforeend', `<option value="${k}">${esc(short(it))}</option>`);
         if (!own.has(it.id) && o) o.remove();
       }
     }
   }
 
+  const oSvg = boardSvg;
+  boardSvg = t => { const it = /^gm-/.test(t) && BOARDS[t] && item(t.slice(3)); return it && it.data.anim ? bsvg(it) : oSvg(t); };
+
   // ---------- DOM: Navigation, Tab, Seitenleiste, Einblendungen, Einstellungen ----------
   const FLAME = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 3 4.5 5.2 4.5 9.6a4.5 4.5 0 0 1-9 0c0-1.9.9-3.4 2-4.4.2 1.6 1 2.6 2 3 .1-3 0-5.6.5-8.2z"/></svg>';
   $('#tabs').insertAdjacentHTML('beforeend', `<a href="#fortschritt" data-t="fortschritt">${FLAME}<span class="lbl">Fortschritt</span></a>`);
   $('.panel').insertAdjacentHTML('beforeend', `<section class="pane" id="p-fortschritt" hidden><div class="ph">${FLAME}<h2>Fortschritt</h2></div><div class="pb" id="gm-body"></div></section>`);
   $('.logo').insertAdjacentHTML('afterend', '<button type="button" id="gm-side" class="gm-side notr" data-a="gm_tab" hidden></button>');
-  document.body.insertAdjacentHTML('beforeend', '<div id="gm-pop" class="notr" hidden></div><div id="gm-lv" hidden></div><div id="gm-rcv" hidden></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="gm-pops" class="notr" aria-live="polite"></div><div id="gm-lv" hidden></div><div id="gm-rcv" hidden></div><div id="gm-ch" hidden></div>');
+  { const st = document.createElement('style'); st.id = 'gm-eq'; document.head.append(st); }
   const tg = (k, t) => `<label class="tog"><input type="checkbox" data-gm="${k}"> ${t}</label>`;
   const dat = [...$('#dlg').querySelectorAll('h3')].find(h => /^(Daten|Data)$/.test(h.textContent.trim()));
   dat.insertAdjacentHTML('beforebegin', `<div id="gm-set"><h3>Motivation</h3><p class="hint">XP, Flamme, Aufgaben und Belohnungen. Alles lässt sich einzeln abschalten.</p>
-    <div class="togs">${tg('on', 'Motivation an')}${tg('flames', 'Flammen')}${tg('vac', 'Urlaubsmodus (Flamme pausiert)')}${tg('quests', 'Aufgaben')}${tg('pass', 'Saisonpass')}${tg('shop', 'Gems und Shop')}${tg('toasts', 'XP-Hinweise')}${tg('fx', 'Feier-Animationen')}${tg('snd', 'Belohnungs-Töne')}${tg('recap', 'Wochenrückblick')}</div>
+    <div class="togs">${tg('on', 'Motivation an')}${tg('flames', 'Flammen')}${tg('vac', 'Urlaubsmodus (Flamme pausiert)')}${tg('quests', 'Aufgaben')}${tg('pass', 'Saisonpass')}${tg('shop', 'Gems und Shop')}${tg('chests', 'Kisten und Booster')}${tg('toasts', 'Hinweise (XP, Aufgaben, Kisten)')}${tg('fx', 'Feier-Animationen')}${tg('snd', 'Belohnungs-Töne')}${tg('recap', 'Wochenrückblick')}</div>
     <div class="fld"><label for="gm-goal">Tagesziel</label><select id="gm-goal" data-gm="goal">${[10, 20, 50, 100, 150].map(g => `<option value="${g}">${g} XP${g === 50 ? ' (Standard)' : ''}</option>`).join('')}</select></div>
     <div class="tests"><button type="button" data-a="gm_reset">Fortschritt zurücksetzen</button></div></div>`);
 
-  let pt;
-  function gmPop(t) { const el = $('#gm-pop'); el.hidden = true; el.textContent = t; void el.offsetWidth; el.hidden = false; clearTimeout(pt); pt = setTimeout(() => el.hidden = true, 1300); }
+  // Kleine Popups unten in der Mitte: neue schieben die alten sanft nach oben, höchstens 3; XP-Popups werden zusammengelegt
+  function gmPop(t, k = '') {
+    const box = $('#gm-pops');
+    let el = k === 'xp' && box.querySelector('.gm-pop.xp:not(.out)');
+    if (el) { el.textContent = t; clearTimeout(el._t); }
+    else { el = document.createElement('div'); el.className = 'gm-pop ' + k; el.textContent = t; box.append(el); while (box.children.length > 3) box.firstChild.remove(); }
+    el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, k === 'mo' ? 3500 : 1700);
+  }
+  const xf = x => '×' + String(x).replace('.', LG(',', '.'));
+  const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, fxOk = () => cfg().fx && !rm();
+  const rarName = r => ({ normal: LG('Normale Kiste', 'Common chest'), selten: LG('Seltene Kiste', 'Rare chest'), episch: LG('Epische Kiste', 'Epic chest') })[r];
+  const srcName = cid => { const m = cid.match(/^(dg|dc|wc|lv|fl)-(.+)$/) || []; return ({ dg: LG('Tagesziel', 'Daily goal'), dc: LG('Alle Tagesaufgaben', 'All daily quests'), wc: LG('Alle Wochenaufgaben', 'All weekly quests'), lv: 'Level ' + m[2], fl: LG(`Flamme: ${m[2]} Tage`, `Streak: ${m[2]} days`) })[m[1]] || ''; };
+  const CHC = { normal: ['#9a5a2a', '#b8733a', '#d9d2c3', '#f2c94c'], selten: ['#2563c9', '#3f82ea', '#dbe7f6', '#f2c94c'], episch: ['#6d28d9', '#8b5cf6', '#f5c542', '#fff1b8'] };
+  const chestSvg = r => { const C = CHC[r] || CHC.normal; return `<svg class="gm-chsvg" viewBox="0 0 64 56" aria-hidden="true"><rect x="6" y="24" width="52" height="28" rx="4" fill="${C[0]}"/><rect x="6" y="36" width="52" height="5" fill="${C[2]}"/><rect x="28" y="24" width="8" height="28" fill="${C[2]}"/><rect x="26.5" y="29" width="11" height="11" rx="2.5" fill="${C[3]}"/><circle cx="32" cy="34" r="1.6" fill="#0006"/><g class="lid"><path d="M6 24v-7a13 9 0 0 1 13-9h26a13 9 0 0 1 13 9v7z" fill="${C[1]}"/><rect x="28" y="8" width="8" height="16" fill="${C[2]}"/></g></svg>`; };
+  const confetti = cols => Array.from({ length: 60 }, (_, i) => `<i class="gm-cf" style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s"></i>`).join('');
+  const cfCols = () => { const cf = eq().confetti && item(eq().confetti); return cf ? cf.data.cols : ['#e8b863', '#7da84a', '#d83f3f', '#6b9bc3', '#f3eee7']; };
   function lvCard(L) {
     const c = cfg(), e = eq(); if (c.snd) SND.play('end');
     if (!c.fx && !c.toasts) return;
-    const cf = e.confetti && item(e.confetti), cols = cf ? cf.data.cols : ['#e8b863', '#7da84a', '#d83f3f', '#6b9bc3', '#f3eee7'];
-    const fx = c.fx && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const conf = fx ? Array.from({ length: 60 }, (_, i) => `<i class="gm-cf" style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s"></i>`).join('') : '';
+    const conf = c.fx && !rm() ? confetti(cfCols()) : '', cid = GM.CLAIM.lv(L), r = GM.chestRar(cid);
     const el = $('#gm-lv');
-    el.innerHTML = `${conf}<div class="gm-card"><small>Neues Level</small><div class="gm-lvn notr">${L}</div>${c.shop ? `<b class="notr">+${GM.G.lv} 💎</b>` : ''}<button type="button" class="grn" data-a="gm_lvok">Weiter</button></div>`;
+    el.innerHTML = `${conf}<div class="gm-card"><small>Neues Level</small><div class="gm-lvn notr">${L}</div>${c.chests ? `<div class="gm-lvch r-${r}">${chestSvg(r)}<b class="notr">${rarName(r)}</b></div>` : ''}<div class="gm-rcf"><button type="button" data-a="gm_lvok"${c.chests ? '' : ' class="grn"'}>Weiter</button>${c.chests ? `<button type="button" class="grn" data-a="gm_open" data-id="${cid}">Öffnen</button>` : ''}</div></div>`;
     el.hidden = false;
   }
   $('#gm-lv').addEventListener('click', e => { if (e.target.id === 'gm-lv') e.currentTarget.hidden = true; });
   $('#gm-rcv').addEventListener('click', e => { if (e.target.id === 'gm-rcv') e.currentTarget.hidden = true; });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gm-rcv').hidden) $('#gm-rcv').hidden = true; });
+  $('#gm-ch').addEventListener('click', e => { if (e.target.id === 'gm-ch') e.currentTarget.hidden = true; });
+  addEventListener('keydown', e => { if (e.key === 'Escape') for (const id of ['#gm-rcv', '#gm-ch']) if (!$(id).hidden) $(id).hidden = true; });
 
   // ---------- Berechnen, automatisch buchen, anzeigen ----------
-  let rq = 0, booted = false;
+  let rq = 0, booted = false, synced = false, wake = true, qPrev = null;
   const later = () => { if (!rq) { rq = 1; setTimeout(() => { rq = 0; update(); }, 0); } };
   function update() {
     const s = calc();
@@ -2813,25 +3033,56 @@ if (typeof document !== 'undefined') (() => { try {
       // Modul wieder an (auch per Abgleich): die automatische Pause aus der Modul-aus-Zeit endet gestern
       const auto = s.vac.filter(v => v.auto && v.to == null);
       if (auto.length) return store.putMany(auto.map(v => ({ ...v, to: GM.shift(s.today, -1) })));
-      const add = [], newL = [];
-      for (let L = 2; L <= s.lv.L; L++) if (!s.claimed.has(GM.CLAIM.lv(L))) { add.push(cl(GM.CLAIM.lv(L), { g: GM.G.lv })); newL.push(L); }
-      if (add.length) {
-        store.putMany(add);
-        if (booted && newL.length) lvCard(Math.max(...newL));
+      // Kisten erst nach dem Cloud-Abgleich buchen: sonst überschreibt ein neues Gerät ältere Einträge mit derselben ID
+      const qd = (qs, a) => qs.every(q => GM.qProg(q, a) >= q.t);
+      const due = synced ? GM.chestsDue({ today: s.today, wk: s.wk, goalOk: s.tday.xp >= s.goal, dqDone: qd(s.dq, s.tday), wqDone: qd(s.wq, s.tweek), L: s.lv.L, best: s.fl.best, flames: s.c.flames, quests: s.c.quests }, s.claimed) : [];
+      if (due.length) {
+        store.putMany(due.map(cid => cl(cid, { g: 0, ch: GM.chestRar(cid) })));
+        const L = Math.max(0, ...due.filter(x => x.startsWith('lv-')).map(x => +x.slice(3)));
+        if (booted && L) lvCard(L);
+        if (s.c.chests && s.c.toasts) for (const cid of due) if (!(booted && cid === GM.CLAIM.lv(L))) gmPop('🎁 ' + LG('Kiste bekommen', 'Chest received') + ': ' + rarName(GM.chestRar(cid)), 'ch');
         return;
+      }
+      // Morgen-Booster: beim Öffnen der App (Start oder Rückkehr in den Tab) an einem späteren Tag, höchstens einer am Tag
+      if (wake && synced) {
+        wake = false;
+        const m = s.c.chests && GM.mornDue(s.opens, s.boosts, s.today)[0];
+        if (m && !s.boosts.some(b => +b.x === GM.MORN.x && GM.day(+b.from || 0) === s.today)) {
+          store.put({ id: GM.useId(m.id), kind: 'gboost', from: s.t, until: s.t + GM.MORN.min * 60e3, x: GM.MORN.x });
+          gmPop('🌅 ' + LG(`Morgen-Booster: ${xf(GM.MORN.x)} XP für ${GM.MORN.min} Minuten!`, `Morning booster: ${xf(GM.MORN.x)} XP for ${GM.MORN.min} minutes!`), 'mo');
+          return;
+        }
       }
     }
     render(s);
-    booted = true; recapAuto(s);
+    questPops(s);
+    booted = synced; recapAuto(s); // erst nach dem Abgleich: Kisten aus der Zeit davor kommen als Popup, nicht als Level-Karte
+  }
+  function questPops(s) {
+    const list = [...s.dq.map((q, i) => [q, GM.CLAIM.dq(s.today, i), s.tday]), ...s.wq.map((q, i) => [q, GM.CLAIM.wq(s.wk, i), s.tweek])];
+    const done = new Set(list.filter(([q, , a]) => GM.qProg(q, a) >= q.t).map(x => x[1]));
+    if (qPrev && s.c.on && s.c.quests && s.c.toasts) for (const [q, id] of list) if (done.has(id) && !qPrev.has(id) && !s.claimed.has(id)) gmPop('✅ ' + LG('Aufgabe fertig: ' + q.de, 'Quest complete: ' + q.en), 'q');
+    qPrev = done;
+  }
+  // Ausgerüstete Profil- und Brett-Teile als ein Stylesheet (nur neu schreiben, wenn es sich ändert)
+  let eqPrev = '';
+  function eqApply(c) {
+    const e = eq(), own = ownedNow(), g = k => c.on && own.has(e[k]) && item(e[k]), tr = g('trail'), fr = g('frame'), bn = g('banner'), fl = g('flame');
+    let css = '';
+    if (tr) css += `cg-board square.last-move{${tr.data.css}}`;
+    if (fr) css += `:is(.prav,#pchip) .avt{--gmf:${fr.data.c};box-shadow:0 0 0 3px var(--gmf),0 0 12px var(--gmf)${fr.data.a ? `;animation:gm-fa${fr.data.a} ${fr.data.a === 1 ? 4 : 1.2}s linear infinite` : ''}}`;
+    if (bn) css += `.prme{padding:14px;border-radius:14px;color:#fff;text-shadow:0 1px 3px #0009;background:${bn.data.bg}${bn.data.a ? ';animation:gm-pan 14s ease-in-out infinite alternate' : ''}}.prme small{color:#fffd}`;
+    if (fl && fl.data.a) css += '.gm-fl i{animation:gm-hue 3s linear infinite}';
+    if (css !== eqPrev) $('#gm-eq').textContent = eqPrev = css;
   }
   function render(s) {
     const c = s.c, e = eq(), fl = e.flame && item(e.flame);
     $('#tabs a[data-t="fortschritt"]').hidden = !c.on;
-    document.body.style.setProperty('--gm-flf', fl ? fl.data.f : 'none');
+    document.body.style.setProperty('--gm-flf', fl ? fl.data.f : 'none'); eqApply(c);
     const sd = $('#gm-side'); sd.hidden = !c.on; sd.title = LG('Fortschritt', 'Progress');
     if (c.on) sd.innerHTML = `<span class="gm-ring" style="--p:${gmPct(s.lv.into, s.lv.need)}"><b>${s.lv.L}</b></span><span class="gm-sv">`
       + (c.flames ? `<span class="gm-fl${s.tday.xp >= s.goal ? ' on' : ''}"><i>🔥</i>${s.fl.n}</span>` : '')
-      + (c.shop ? `<span class="gm-gem"><i>💎</i>${s.gems}</span>` : '') + (s.boost ? '<span class="gm-x2">×2</span>' : '') + '</span>';
+      + (c.shop ? `<span class="gm-gem"><i>💎</i>${s.gems}</span>` : '') + (s.bst.x > 1 ? `<span class="gm-x2 notr">${xf(s.bst.x)}</span>` : '') + (c.chests && s.chests.length ? `<span class="gm-gem"><i>🎁</i>${s.chests.length}</span>` : '') + '</span>';
     const lv = $('#pchip-lv'); if (lv) lv.textContent = c.on ? 'Level ' + s.lv.L : '';
     if (S.tab === 'profil') { const pl = $('#pr-lv'), pg = $('#pr-gm'); if (pl) pl.innerHTML = c.on ? prLv(s) : ''; if (pg) pg.innerHTML = c.on && c.recap ? recapHtml(s) : ''; }
     for (const el of document.querySelectorAll('[data-gm]')) { const k = el.dataset.gm; if (k === 'goal') el.value = String(c.goal); else el.checked = k === 'vac' ? s.vac.some(v => v.to == null && !v.auto) : !!c[k]; }
@@ -2843,19 +3094,26 @@ if (typeof document !== 'undefined') (() => { try {
   const gmName = x => `<span class="notr">${esc(LG(x.de, x.en))}</span>`;
   function ico(it) {
     const d = it.data;
+    if (it.slot === 'pset') return `<i class="gm-ico gm-pp"><i class="pc" style="background-image:${qa(psUrl(it, 'w', 'N'))}"></i><i class="pc" style="background-image:${qa(psUrl(it, 'b', 'N'))}"></i></i>`;
+    if (it.slot === 'board' && d.anim) return `<i class="gm-ico gm-sw" style="background:${qa(bsvg(it))} 0 0/200% 200%"></i>`;
+    if (it.slot === 'trail') return `<i class="gm-ico gm-sw" style="${d.css}"></i>`;
+    if (it.slot === 'cap') return `<i class="gm-ico gm-sw" style="background:radial-gradient(circle,${d.cols[0]} 0 16%,${d.cols[1]} 30%,transparent 64%)"></i>`;
+    if (it.slot === 'mate') return `<i class="gm-ico">${{ fw: '🎆', stars: '🌠', quake: '💥' }[d.k]}</i>`;
+    if (it.slot === 'sound') return `<i class="gm-ico">${{ 'k-arcade': '🎮', 'k-glas': '🥂', 'k-trommel': '🥁' }[it.id] || '🔊'}</i>`;
+    if (it.slot === 'banner') return `<i class="gm-ico gm-sw" style="background:${d.bg}"></i>`;
     if (it.slot === 'board') return `<i class="gm-ico gm-sw" style="background:linear-gradient(135deg,${d.l} 50%,${d.d} 50%)"></i>`;
     if (it.slot === 'pcol') return `<i class="gm-ico gm-pp"><i class="pc pc-wN" style="filter:${d.w}"></i><i class="pc pc-bN" style="filter:${d.b}"></i></i>`;
-    if (it.slot === 'frame') return `<i class="gm-ico gm-fr" style="--c:${d.c}"></i>`;
+    if (it.slot === 'frame') return `<i class="gm-ico gm-fr${d.a ? ' gm-fa' + d.a : ''}" style="--gmf:${d.c}"></i>`;
     if (it.slot === 'confetti') return `<i class="gm-ico gm-sw" style="background:conic-gradient(${d.cols.join(',')})"></i>`;
-    if (it.slot === 'flame') return `<i class="gm-ico" style="filter:${d.f}">🔥</i>`;
+    if (it.slot === 'flame') return `<i class="gm-ico${d.a ? ' gm-fla' : ''}" style="filter:${d.f}">🔥</i>`;
     return `<i class="gm-ico">${{ freeze: '🧊', potion: '🧪', title: '🏷️' }[it.slot]}</i>`;
   }
   const claimBtn = (s, cid, ok, g) => s.claimed.has(cid) ? '<span class="gm-ok">✓</span>'
     : `<button type="button" class="${ok ? 'grn' : ''}" data-a="gm_claim" data-id="${cid}"${ok ? '' : ' disabled'}>${s.c.shop ? `<span class="notr">+${g} 💎</span>` : 'Abholen'}</button>`;
   function qRow(s, q, a, cid) { const p = GM.qProg(q, a), ok = p >= q.t; return `<div class="gm-q${ok ? ' done' : ''}"><div class="gm-qt">${gmName(q)}<small class="notr">${p} / ${q.t}</small>${gmBar(gmPct(p, q.t))}</div>${claimBtn(s, cid, ok, q.g)}</div>`; }
-  function chestRow(s, qs, a, cid, g, lab) {
-    const n = qs.filter(q => GM.qProg(q, a) >= q.t).length, ok = n === qs.length;
-    return `<div class="gm-q gm-chest${ok ? ' done' : ''}"><i class="gm-ico">🎁</i><div class="gm-qt"><span>${lab}: alle ${qs.length} Aufgaben</span><small class="notr">${n} / ${qs.length}</small></div>${claimBtn(s, cid, ok, g)}</div>`;
+  function chestRow(s, qs, a, cid, lab) {
+    const n = qs.filter(q => GM.qProg(q, a) >= q.t).length, ok = n === qs.length, r = GM.chestRar(cid);
+    return `<div class="gm-q gm-chest${ok ? ' done' : ''}"><i class="gm-ico gm-mini">${chestSvg(r)}</i><div class="gm-qt"><span>${lab}: alle ${qs.length} Aufgaben</span><small class="notr">${n} / ${qs.length}${s.c.chests ? ' · ' + rarName(r) : ''}</small></div>${s.claimed.has(cid) ? '<span class="gm-ok">✓</span>' : ''}</div>`;
   }
   function gmBody(s) {
     const c = s.c, x = s.tday.xp, g = s.goal, n = s.fl.n;
@@ -2863,10 +3121,17 @@ if (typeof document !== 'undefined') (() => { try {
       + `<div class="gm-qt"><b>Level ${s.lv.L}</b><small class="notr">${s.lv.into} / ${s.lv.need} XP</small>${gmBar(gmPct(s.lv.into, s.lv.need))}</div>`
       + (c.flames ? `<div class="gm-flr"><span class="gm-fl${x >= g ? ' on' : ''}"><i>🔥</i></span><span>Flamme: ${n} ${n === 1 ? 'Tag' : 'Tage'} · Rekord ${s.fl.best}</span></div>`
         + (c.shop ? `<small class="hint">Flammen-Schutz: ${s.stock}/2</small>` : '') + (s.vac.some(v => v.to == null) ? '<small class="hint">Urlaubsmodus an: verpasste Tage zählen nicht.</small>' : '') : '')
-      + (s.boost ? `<small class="hint">XP-Trank aktiv, noch ${Math.ceil((s.boost - s.t) / 60e3)} min</small>` : '') + '</div></div>';
+      + (s.bst.x > 1 ? `<small class="hint notr">⚡ ${LG(`XP ${xf(s.bst.x)} aktiv, noch ${Math.ceil((s.bst.until - s.t) / 60e3)} min`, `XP ${xf(s.bst.x)} active, ${Math.ceil((s.bst.until - s.t) / 60e3)} min left`)}</small>` : '') + '</div></div>';
+    if (c.chests && (s.chests.length || s.inv.length || s.morn.length)) {
+      h += '<h3>Kisten</h3>' + (s.chests.length ? '<div class="gm-chs">' + s.chests.map(x => { const cid = x.id.slice(7), r = GM.chestRar(cid);
+        return `<button type="button" class="gm-chb r-${r}" data-a="gm_open" data-id="${esc(cid)}">${chestSvg(r)}<b class="notr">${rarName(r)}</b><small class="notr">${esc(srcName(cid))}</small></button>`; }).join('') + '</div>' : '')
+        + s.inv.map(o => `<div class="gm-q"><i class="gm-ico">⚡</i><div class="gm-qt"><span class="notr">${LG('XP-Booster', 'XP booster')} ${xf(o.bst)}</span><small class="notr">${GM.BMIN} min</small></div><button type="button" class="grn" data-a="gm_bst" data-id="${esc(o.id)}">Starten</button></div>`).join('')
+        + s.morn.map(() => `<div class="gm-q"><i class="gm-ico">🌅</i><div class="gm-qt"><span class="notr">${LG('Morgen-Booster', 'Morning booster')} ${xf(GM.MORN.x)}</span><small class="notr">${LG(`Startet beim nächsten Öffnen an einem neuen Tag · ${GM.MORN.min} min`, `Starts when you open the app on a new day · ${GM.MORN.min} min`)}</small></div></div>`).join('')
+        + '<p class="hint">Kisten gibt es für das Tagesziel, für alle Aufgaben eines Tages oder einer Woche, für jedes Level und für Flammen-Meilensteine.</p>';
+    }
     if (c.quests) {
-      h += '<h3>Tagesaufgaben</h3>' + s.dq.map((q, i) => qRow(s, q, s.tday, GM.CLAIM.dq(s.today, i))).join('') + chestRow(s, s.dq, s.tday, GM.CLAIM.dc(s.today), GM.G.dc, 'Tagestruhe');
-      h += '<h3>Wochenaufgaben</h3>' + s.wq.map((q, i) => qRow(s, q, s.tweek, GM.CLAIM.wq(s.wk, i))).join('') + chestRow(s, s.wq, s.tweek, GM.CLAIM.wc(s.wk), GM.G.wc, 'Wochentruhe');
+      h += '<h3>Tagesaufgaben</h3>' + s.dq.map((q, i) => qRow(s, q, s.tday, GM.CLAIM.dq(s.today, i))).join('') + chestRow(s, s.dq, s.tday, GM.CLAIM.dc(s.today), 'Tagestruhe');
+      h += '<h3>Wochenaufgaben</h3>' + s.wq.map((q, i) => qRow(s, q, s.tweek, GM.CLAIM.wq(s.wk, i))).join('') + chestRow(s, s.wq, s.tweek, GM.CLAIM.wc(s.wk), 'Wochentruhe');
     }
     if (c.pass) {
       const items = GM.seasonItems(s.season), [y, m] = s.season.split('-').map(Number), left = new Date(y, m, 0).getDate() - +s.today.slice(8) + 1, into = s.tier >= 30 ? 60 : s.sxp % 60;
@@ -2879,13 +3144,16 @@ if (typeof document !== 'undefined') (() => { try {
     }
     if (c.shop) {
       const cur = new Set(GM.seasonItems(s.season)), e = eq();
-      h += `<h3>Shop</h3><p class="hint notr">💎 ${s.gems}</p><div class="gm-shop">` + GM.SHOP.filter(it => (!cur.has(it.id) || s.owned.has(it.id)) && (c.flames || (it.slot !== 'freeze' && it.slot !== 'flame'))).map(it => {
-        const own = s.owned.has(it.id), k = 'gm-' + it.id, on = it.slot === 'board' ? S.cfg.board === k : it.slot === 'pcol' ? S.cfg.pcol === k : e[it.slot] === it.id;
+      const slots = (CATS.find(x => x[0] === cat) || CATS[0])[2];
+      h += `<h3>Shop</h3><p class="hint notr">💎 ${s.gems}</p><div class="gm-cats" role="tablist">` + CATS.map(([k, de]) => `<button type="button" role="tab" aria-selected="${k === cat}" class="${k === cat ? 'on' : ''}" data-a="gm_cat" data-v="${k}">${de}</button>`).join('') + '</div><div class="gm-shop">'
+        + GM.SHOP.filter(it => slots.includes(it.slot) && (!cur.has(it.id) || s.owned.has(it.id)) && (c.flames || (it.slot !== 'freeze' && it.slot !== 'flame'))).map(it => {
+        const own = s.owned.has(it.id), k = 'gm-' + it.id, on = it.slot === 'board' ? S.cfg.board === k : it.slot === 'pcol' || it.slot === 'pset' ? S.cfg.pcol === k : it.slot === 'sound' ? S.cfg.snd === k : e[it.slot] === it.id;
         const v = GM.canBuy(it, s.gems, [...s.owned], s.stock);
-        const sub = it.slot === 'freeze' ? `<small>Vorrat ${s.stock}/2</small>` : it.slot === 'potion' && s.boost ? `<small>Aktiv, noch ${Math.ceil((s.boost - s.t) / 60e3)} min</small>` : '';
+        const sub = it.slot === 'freeze' ? `<small>Vorrat ${s.stock}/2</small>` : it.slot === 'potion' && s.bst.x > 1 ? `<small>Aktiv, noch ${Math.ceil((s.bst.until - s.t) / 60e3)} min</small>` : '';
         const btn = own && cosm(it) ? `<button type="button" data-a="gm_equip" data-id="${it.id}" class="${on ? 'on' : ''}">${on ? 'Ablegen' : 'Ausrüsten'}</button>`
           : `<button type="button" data-a="gm_buy" data-id="${it.id}"${v.ok ? '' : ' disabled'}><span class="notr">${it.price} 💎</span></button>`;
-        return `<div class="gm-it">${ico(it)}<div class="gm-qt">${gmName(it)}${sub}</div>${btn}</div>`;
+        const pv = ['cap', 'mate', 'sound'].includes(it.slot) ? `<button type="button" class="gm-pv" data-a="gm_prev" data-id="${it.id}" title="Vorschau">${ico(it)}</button>` : ico(it);
+        return `<div class="gm-it${on ? ' on' : ''}">${pv}<div class="gm-qt">${gmName(it)}${sub}</div>${btn}</div>`;
       }).join('') + '</div>';
     }
     return h;
@@ -2910,7 +3178,10 @@ if (typeof document !== 'undefined') (() => { try {
       return `<div><b class="notr">${r.xs[i]}</b><i style="height:${gmPct(r.xs[i], mx)}%"></i><small class="notr">${new Date(yy, mm - 1, dd).toLocaleDateString(LOC(), { weekday: 'short' })}</small></div>`;
     }).join('') + '</div><div class="stats gm-rcs">' + cards(s, r).map(x => `<div><b>${x.b}</b>${x.l}<small>${x.m}</small></div>`).join('') + '</div><button type="button" data-a="gm_rcshow">Karten ansehen</button>';
   }
-  const prLv = s => `<span class="gm-ring" style="--p:${gmPct(s.lv.into, s.lv.need)}"><b class="notr">${s.lv.L}</b></span><span>Level ${s.lv.L}</span>`
+  const CATS = [['fig', 'Figuren', ['pset', 'pcol']], ['brett', 'Bretter', ['board']], ['fx', 'Effekte', ['trail', 'cap', 'mate', 'confetti']], ['klang', 'Klänge', ['sound']], ['profil', 'Profil', ['frame', 'banner', 'title', 'flame']], ['hilfe', 'Hilfen', ['freeze', 'potion']]];
+  let cat = 'fig';
+  const prTi = () => { const e = eq(), ti = ownedNow().has(e.title) && item(e.title); return ti ? `<span class="gm-title notr">${esc(LG(ti.data.de, ti.data.en))}</span>` : ''; };
+  const prLv = s => `<span class="gm-ring" style="--p:${gmPct(s.lv.into, s.lv.need)}"><b class="notr">${s.lv.L}</b></span><span>Level ${s.lv.L}</span>${prTi()}`
     + (s.c.flames ? `<span class="gm-fl${s.tday.xp >= s.goal ? ' on' : ''}"><i>🔥</i><span>${flTxt(s.fl.n)}</span></span>` : '');
   let RC = null;
   function rcOpen(s) { const r = GM.recap(s.days, s.today); if (!r.xp) return; RC = { r, cs: cards(s, r), i: 0 }; rcDraw(); }
@@ -2936,16 +3207,84 @@ if (typeof document !== 'undefined') (() => { try {
   function reward(s, cid) {
     let m;
     if ((m = cid.match(/^dq-(.+)-(\d)$/)) && m[1] === s.today) { const q = s.dq[+m[2]]; return q && GM.qProg(q, s.tday) >= q.t ? { g: q.g } : null; }
-    if (cid === GM.CLAIM.dc(s.today)) return s.dq.every(q => GM.qProg(q, s.tday) >= q.t) ? { g: GM.G.dc } : null;
     if ((m = cid.match(/^wq-(.+)-(\d)$/)) && m[1] === s.wk) { const q = s.wq[+m[2]]; return q && GM.qProg(q, s.tweek) >= q.t ? { g: q.g } : null; }
-    if (cid === GM.CLAIM.wc(s.wk)) return s.wq.every(q => GM.qProg(q, s.tweek) >= q.t) ? { g: GM.G.wc } : null;
     if ((m = cid.match(/^st-(\d{4}-\d{2})-(\d+)$/)) && m[1] === s.season && +m[2] >= 1 && +m[2] <= s.tier) {
       const T = GM.TIERS[+m[2] - 1]; if (T.g) return { g: T.g };
-      const it = GM.seasonItems(s.season)[T.item]; return s.owned.has(it) ? { g: 40 } : { g: 0, item: it };
+      const it = GM.seasonItems(s.season)[T.item]; return s.owned.has(it) ? { g: GM.G.dup } : { g: 0, item: it };
     }
     return null;
   }
   ACT.gm_tab = () => setHash('fortschritt');
+  ACT.gm_cat = b => { cat = b.dataset.v; if (S.tab === 'fortschritt') render(calc()); };
+  ACT.gm_chok = () => { $('#gm-ch').hidden = true; };
+  // Kiste öffnen: Inhalt sofort speichern (Schließen mittendrin verliert nichts), dann die Animation zeigen
+  ACT.gm_open = b => {
+    const s = calc(), cid = b.dataset.id; if (!s.c.on || !s.chests.some(x => x.id === 'gclaim-' + cid)) return;
+    $('#gm-lv').hidden = true;
+    const r = GM.chestRar(cid), L = GM.loot(cid, r, [...s.owned]), it = L.item && item(L.item), du = L.dup && item(L.dup);
+    store.put(cl('op-' + cid, { ...L, d: s.today }));
+    const fx = s.c.fx && !rm(), cards = [`<div class="gm-lc"><i class="gm-ico">💎</i><b class="notr">+${L.g}</b><small>Gems</small></div>`];
+    if (it) cards.push(`<div class="gm-lc">${ico(it)}${gmName(it)}<small>Neu!</small></div>`);
+    if (du) cards.push(`<div class="gm-lc">${ico(du)}${gmName(du)}<small class="notr">${LG('Doppelt', 'Duplicate')}: +${GM.dupG(du)} 💎</small></div>`);
+    if (L.bst) cards.push(`<div class="gm-lc"><i class="gm-ico">⚡</i><b class="notr">${xf(L.bst)} XP</b><small class="notr">${GM.BMIN} min · ${LG('im Vorrat', 'in stock')}</small></div>`);
+    if (L.mo) cards.push(`<div class="gm-lc"><i class="gm-ico">🌅</i><b class="notr">${xf(GM.MORN.x)} XP</b><small class="notr">${LG('Morgen beim Öffnen', 'Tomorrow on opening')} · ${GM.MORN.min} min</small></div>`);
+    const el = $('#gm-ch');
+    el.className = fx ? 'fx' : '';
+    el.innerHTML = (fx && r === 'episch' ? confetti(cfCols()) : '') + `<div class="gm-card gm-chc r-${r}" role="dialog" aria-modal="true" aria-label="${rarName(r)}"><small class="notr">${rarName(r)}</small><div class="gm-chest"><i class="gm-rays"></i>${chestSvg(r)}</div>`
+      + `<div class="gm-loot">${cards.map((x, i) => x.replace('class="gm-lc"', `class="gm-lc" style="--i:${i}"`)).join('')}</div><button type="button" class="grn" data-a="gm_chok">Weiter</button></div>`;
+    el.hidden = false; el.querySelector('.grn').focus();
+    if (s.c.snd) { setTimeout(() => SND.play('promote'), fx ? 800 : 0); if (r === 'episch') setTimeout(() => SND.play('end'), fx ? 1100 : 150); }
+  };
+  ACT.gm_bst = b => {
+    const s = calc(), o = s.inv.find(x => x.id === b.dataset.id); if (!s.c.on || !o) return;
+    const x = [1.5, 2].includes(+o.bst) ? +o.bst : 1.5;
+    store.put({ id: GM.useId(o.id), kind: 'gboost', from: s.t, until: s.t + GM.BMIN * 60e3, x });
+    if (s.c.snd) SND.play('ok');
+    gmPop('⚡ ' + LG(`XP ${xf(x)} für ${GM.BMIN} Minuten`, `XP ${xf(x)} for ${GM.BMIN} minutes`), 'mo');
+  };
+  // Vorschau im Shop: Effekt auf dem Brett oder drei Probe-Klänge (auch ohne Kauf, nichts wird gespeichert)
+  ACT.gm_prev = b => {
+    const it = item(b.dataset.id); if (!it) return;
+    if (it.slot === 'sound') {
+      const k = 'gm-' + it.id, o = S.cfg.snd; SND.add?.(k, it.data.snd);
+      S.cfg.snd = k; SND.reset(); SND.play('move', 1); S.cfg.snd = o;
+      setTimeout(() => SND.play('capture', 1), 380); setTimeout(() => SND.play('check', 1), 760); setTimeout(() => SND.reset(), 1300);
+    } else if (rm()) toast(LG('Bewegung ist im System reduziert.', 'Motion is reduced in your system settings.'));
+    else if (it.slot === 'cap') capFx('e4', it); else if (it.slot === 'mate') mateFx('e8', it);
+  };
+  // ---------- Effekte auf dem Brett: Schlagen und Matt (nur mit Feier-Animationen und ohne „weniger Bewegung“) ----------
+  const sqXY = sq => { const f = 'abcdefgh'.indexOf(sq[0]), r = +sq[1] - 1, w = S.orient === 'white'; return [w ? f : 7 - f, w ? 7 - r : r]; };
+  function fxAt(sq, html, ms = 900) {
+    const [x, y] = sqXY(sq), el = document.createElement('div');
+    el.className = 'gm-fx'; el.style.left = x * 12.5 + '%'; el.style.top = y * 12.5 + '%'; el.innerHTML = html;
+    $('#bw').append(el); setTimeout(() => el.remove(), ms);
+  }
+  const sz = () => $('#bw').clientWidth / 8;
+  const parts = (n, cols, d, o = {}) => Array.from({ length: n }, (_, i) => `<i class="${o.sq ? 'sq' : ''}" style="--a:${Math.round(i * 360 / n + Math.random() * 20)}deg;--d:${Math.round(d * (.6 + Math.random() * .5))}px;--c:${cols[i % cols.length]};--w:${o.w || 7}px;--r:${o.sq ? Math.round(Math.random() * 360) : 0}deg;--dl:${o.dl || 0}s"></i>`).join('');
+  function capFx(sq, it) {
+    const d = it.data;
+    fxAt(sq, d.k === 'ring' ? `<b style="--c:${d.cols[0]}"></b><b style="--c:${d.cols[1]};--dl:.08s;--s:1.8"></b>` : parts(d.k === 'pixel' ? 10 : 12, d.cols, sz() * .9, { sq: d.k === 'pixel', w: d.k === 'pixel' ? 8 : 6 }));
+  }
+  function mateFx(ksq, it) {
+    const d = it.data, s = sz(), bw = $('#bw');
+    if (d.k === 'fw') for (let i = 0; i < 5; i++) fxAt('bcdefg'[Math.floor(Math.random() * 6)] + (2 + Math.floor(Math.random() * 6)), parts(16, d.cols, s * 1.6, { dl: i * .22, w: 6 }), 2000);
+    if (d.k === 'stars') { const el = document.createElement('div'); el.className = 'gm-fxl';
+      el.innerHTML = Array.from({ length: 22 }, (_, i) => `<i class="gm-star" style="left:${(Math.random() * 94).toFixed(1)}%;--c:${d.cols[i % d.cols.length]};--dl:${(Math.random() * .8).toFixed(2)}s;font-size:${Math.round(s * (.25 + Math.random() * .3))}px">★</i>`).join('');
+      bw.append(el); setTimeout(() => el.remove(), 2400); }
+    if (d.k === 'quake') { fxAt(ksq, [0, .15, .3].map(t => `<b style="--c:${d.cols[t ? 0 : 1]};--dl:${t}s;--s:5"></b>`).join(''), 1200); bw.classList.remove('gm-shake'); void bw.offsetWidth; bw.classList.add('gm-shake'); setTimeout(() => bw.classList.remove('gm-shake'), 600); }
+  }
+  const kingSq = (f, t) => { const rows = f.split(' ')[0].split('/'); for (let r = 0; r < 8; r++) { let x = 0; for (const p of rows[r]) { if (/\d/.test(p)) x += +p; else { if (p === (t === 'w' ? 'K' : 'k')) return 'abcdefgh'[x] + (8 - r); x++; } } } return 'e4'; };
+  const pcs = f => f.split(' ')[0].replace(/[^a-z]/gi, '').length;
+  let fxFen = '';
+  // Aus der Namensleiste (läuft bei jedem draw): nur bei neuer Stellung; Schlag nur bei genau einer Figur weniger (nicht beim Zurückblättern)
+  function fxMove(ch) {
+    const f = ch?.fen?.(); if (!f || f === fxFen) return; const prev = fxFen; fxFen = f;
+    const c = cfg(), e = eq(), own = ownedNow(), cap = own.has(e.cap) && item(e.cap), mt = own.has(e.mate) && item(e.mate);
+    if (!c.on || !prev || (!cap && !mt) || !fxOk()) return;
+    const m = ch.history({ verbose: true }).pop(); if (!m) return;
+    if (cap && m.captured && pcs(f) === pcs(prev) - 1) capFx(m.to, cap);
+    if (mt && ch.in_checkmate()) mateFx(kingSq(f, ch.turn()), mt);
+  }
   ACT.gm_lvok = () => { $('#gm-lv').hidden = true; };
   ACT.gm_rcnext = () => { if (++RC.i < RC.cs.length) rcDraw(); else $('#gm-rcv').hidden = true; };
   ACT.gm_rcoff = () => { $('#gm-rcv').hidden = true; store.put({ ...cfg(), id: 'gcfg', kind: 'gcfg', recap: false }); toast('Wochenrückblick aus. In den Einstellungen kannst du ihn wieder einschalten.'); };
@@ -2963,7 +3302,7 @@ if (typeof document !== 'undefined') (() => { try {
     const v = GM.canBuy(it, s.gems, [...s.owned], s.stock);
     if (!v.ok) return toast(v.why === 'gems' ? LG('Nicht genug Gems.', 'Not enough gems.') : v.why === 'full' ? LG('Vorrat voll (höchstens 2).', 'Stock full (max 2).') : LG('Schon gekauft.', 'Already bought.'));
     const t = Date.now(), add = [{ id: GM.buyId(it, t, dev), kind: 'gbuy', item: it.id, g: it.price }];
-    if (it.id === 'potion') add.push({ id: 'gboost-' + t, kind: 'gboost', until: Math.max(t, s.boost) + 15 * 60e3 });
+    if (it.id === 'potion') add.push({ id: 'gboost-' + t, kind: 'gboost', from: t, until: Math.max(t, s.bst.x === 2 ? s.bst.until : 0) + GM.BMIN * 60e3, x: 2 });
     store.putMany(add);
     if (s.c.snd) SND.play('ok');
     toast(LG('Gekauft: ' + it.de, 'Bought: ' + it.en));
@@ -2973,7 +3312,8 @@ if (typeof document !== 'undefined') (() => { try {
     const it = item(b.dataset.id); if (!it || !ownedNow().has(it.id)) return;
     const k = 'gm-' + it.id;
     if (it.slot === 'board') { S.cfg.board = S.cfg.board === k ? 'wood' : k; saveCfg(); boardBg(); }
-    else if (it.slot === 'pcol') { S.cfg.pcol = S.cfg.pcol === k ? 'std' : k; saveCfg(); uiApply(); $('#spcol').value = S.cfg.pcol; }
+    else if (it.slot === 'pcol' || it.slot === 'pset') { S.cfg.pcol = S.cfg.pcol === k ? 'std' : k; saveCfg(); uiApply(); $('#spcol').value = S.cfg.pcol; }
+    else if (it.slot === 'sound') { S.cfg.snd = S.cfg.snd === k ? SND.sets[0] : k; saveCfg(); SND.reset(); $('#ssnd').value = S.cfg.snd; SND.play('move', 1); }
     else { const e = { ...eq(), id: 'geq', kind: 'geq' }; e[it.slot] = e[it.slot] === it.id ? '' : it.id; store.put(e); }
     if (S.tab === 'fortschritt') H.fortschritt.draw();
   };
@@ -2984,6 +3324,7 @@ if (typeof document !== 'undefined') (() => { try {
     store.putMany(Object.values(store.items).filter(v => !v.dead && /^g(day|claim|buy|fz|vac|boost|eq)$/.test(v.kind)).map(v => ({ id: v.id, kind: v.kind, dead: 1 })));
     if (/^gm-/.test(S.cfg.board)) S.cfg.board = 'wood';
     if (/^gm-/.test(S.cfg.pcol)) S.cfg.pcol = 'std';
+    if (/^gm-/.test(S.cfg.snd)) { S.cfg.snd = SND.sets[0]; SND.reset(); }
     saveCfg(); refresh(); toast('Motivations-Fortschritt gelöscht.');
   };
   document.addEventListener('change', e => {
@@ -3007,9 +3348,13 @@ if (typeof document !== 'undefined') (() => { try {
   // Fehler des Moduls bleiben im Modul: Speichern, Hochladen und Namensleisten des Kerns laufen weiter
   const sInit = store.init, sLocal = store.local, oBars = bars, safe = f => { try { f(); } catch (e) { console.warn('gami', e); } };
   store.init = function () { sInit.call(this); safe(() => { reg(); later(); }); };
+  const sCloud = store.cloud;
+  store.cloud = async function () { try { return await sCloud.call(this); } finally { synced = true; safe(later); } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake = true; safe(later); } });
   store.local = function () { sLocal.call(this); safe(() => { reg(); later(); }); };
   bars = function (ch) {
     oBars(ch);
+    safe(() => fxMove(ch));
     safe(() => {
     const c = cfg(), e = eq(), own = ownedNow(), fr = c.on && own.has(e.frame) && item(e.frame), ti = c.on && own.has(e.title) && item(e.title);
     if (!fr && !ti) return;
@@ -3017,7 +3362,7 @@ if (typeof document !== 'undefined') (() => { try {
     for (const k of ['w', 'b']) {
       const p = nm[k]; if (!p || p.n !== me0 || Object.keys(p).length !== 1) continue;
       const b = $(k === bot ? '#pbot' : '#ptop').querySelector('b'); if (!b) continue;
-      if (fr) { b.classList.add('gm-frame'); b.style.setProperty('--gmf', fr.data.c); }
+      if (fr) { b.classList.add('gm-frame'); b.style.setProperty('--gmf', fr.data.c); if (fr.data.a) b.classList.add('gm-fa' + fr.data.a); }
       if (ti) b.insertAdjacentHTML('afterend', `<small class="gm-title notr">${esc(LG(ti.data.de, ti.data.en))}</small>`);
     }
     });
