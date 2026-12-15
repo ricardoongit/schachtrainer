@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schachtrainer</title>
+<title>Boardbox</title>
 <meta name="claude:search" content="Persönlicher Schachtrainer mit Stockfish 19: gegen Computer-Charaktere verschiedener Stärke spielen, Puzzles lösen, die sich nach einer Einstufung an die eigenen Schwächen anpassen, Partien mit Zugbewertungen von brillant bis Patzer analysieren, eigene Fehler wiederholen, Eröffnungen und Endspiele trainieren. Dunkles Holz-Design mit Holzbrett und klassischen Figuren, ähnlich wie bei Chess.com oder Lichess.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1916">
@@ -638,7 +638,7 @@ main.wide .pb{overflow:visible}
   <symbol id="c-arrow" viewBox="0 0 24 24"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <aside class="side">
-  <div class="logo"><i class="pc pc-wN"></i><span class="lbl">Schachtrainer</span></div>
+  <div class="logo"><i class="pc pc-wN"></i><span class="lbl">Boardbox</span></div>
   <nav id="tabs">
     <a href="#spielen" data-t="spielen"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Spielen</span></a>
     <a href="#puzzles" data-t="puzzles"><svg class="ic"><use href="#i-puzzle"/></svg><span class="lbl">Puzzles</span></a>
@@ -2634,7 +2634,7 @@ const ACT={
   sboard:b=>{S.cfg.board=b.dataset.v;saveCfg();boardBg()},
   kgo:kStart,kstop:()=>{clearInterval(K.tm);K.st='home';H.koord.draw();kRender()},kside:b=>{K.side=b.dataset.v;kRender()},
   // Im Artifact nur über die downloads-Fähigkeit, sonst (Webversion) per Blob-Link
-  dexp:async()=>{const name='schachtrainer-'+today().replace(/\./g,'-')+'.json',data=JSON.stringify({app:'schachtrainer',v:1,at:Date.now(),items:store.items});
+  dexp:async()=>{const name='boardbox-'+today().replace(/\./g,'-')+'.json',data=JSON.stringify({app:'schachtrainer',v:1,at:Date.now(),items:store.items});
     const dl=window.claude?.use?await window.claude.use('downloads'):null;
     if(dl){try{await dl.save({filename:name,data});S.cfg.bak=Date.now();saveCfg();toast('Sicherung gespeichert.')}catch(e){if(e?.code!=='declined')toast('Speichern ist hier nicht möglich.')}return}
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));

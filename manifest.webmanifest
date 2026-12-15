@@ -1,6 +1,6 @@
 {
-  "name": "Schachtrainer",
-  "short_name": "Schach",
+  "name": "Boardbox",
+  "short_name": "Boardbox",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#2b2622",

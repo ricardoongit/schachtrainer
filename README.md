@@ -1,4 +1,4 @@
-# Schachtrainer
+# Boardbox
 
 Persönlicher Schachtrainer im Browser: gegen Computer-Charaktere spielen, Puzzles mit Einstufung,
 Partieanalyse mit Zugbewertungen, eigene Fehler wiederholen, Eröffnungen und Endspiele üben.
