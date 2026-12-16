@@ -241,6 +241,7 @@ button.lnk{min-height:0;padding:0;background:none;box-shadow:none;color:inherit;
 .com .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
 .com .ev{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
 .com .alt{margin-top:7px}
+.why{margin-top:7px;color:#ffaaa2;font-weight:600}.st+.why{margin:-4px 0 12px}
 .com .btns{margin:10px 0 0}
 .pv{color:var(--mute)}
 .vari{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:12px;font-size:13px}
@@ -1070,7 +1071,44 @@ function tag(fen,line,{kind,mate}={}){
   return [...T];
 }
 /*THEMES:END*/
-return {tag,isSac,LABEL,VAL,sqi,sqn,parse,play,hits,attackers,inCheck,hanging,toFen};
+/*WARUM:BEGIN*/
+// Warum war ein Zug schlecht? why(fen,u,ref,o) → {k,sq,arg}, Text erst in der Anzeige (whyTxt). Test: warum.test.mjs.
+// u = gespielter Zug, ref = Engine-Variante danach (Gegner zuerst), o = {mate: Gegner setzt in N matt, best, bestPv, bm: Matt in N mit best, loss in cp}.
+// k: mate | hang (gezogene Figur hängt) | undef (Deckung weg) | motif | lose | better (bester Zug gewinnt) | pos; sq = Pfeil [von,nach]
+const WHYM=['fork','pin','skewer','discovered','promotion'];
+// Material aus Sicht der Seite am Zug: bis 7 Halbzüge, direktes Zurückschlagen danach zählt mit
+function whyMat(fen,line){
+  const p=parse(fen),me=p.turn,lost=[],won=[];let bal=0,last=-1;
+  for(let j=0;j<line.length&&(j<7||sqi(line[j].slice(2,4))===last);j++){
+    const u=line[j],m=play(p,u);if(!m)break;const mine=m.pc.c===me;last=-1;
+    if(m.cap){bal+=mine?VAL[m.cap.t]:-VAL[m.cap.t];(mine?won:lost).push(m.cap.t);last=m.t}
+    if(u[4])bal+=(mine?1:-1)*(VAL[u[4]]-1);
+  }
+  return {bal,lost,won};
+}
+const whyBig=(a,n)=>a.filter(t=>t!=='k'&&VAL[t]<=n).sort((x,y)=>VAL[y]-VAL[x])[0]||null;
+function why(fen,u,ref=[],o={}){
+  const r0=ref[0]||null,sq2=m=>m?[m.slice(0,2),m.slice(2,4)]:[];
+  if(o.mate>0)return {k:'mate',sq:sq2(r0),arg:{n:o.mate,mv:r0,back:tag(fen,[u,...ref.slice(0,2*o.mate-1)],{kind:'tactic',mate:o.mate}).includes('backRank')}};
+  const L=whyMat(fen,[u,...ref]);
+  if(L.bal<=-1&&r0){
+    const p=parse(fen),me=p.turn,before=p.b.map((x,i)=>!!x&&x.c===me&&hanging(p.b,i)),m=play(p,u),t0=sqi(r0.slice(2,4)),x=p.b[t0];
+    if(x?.c===me&&hanging(p.b,t0)&&(m.t===t0||!before[t0]))return {k:m.t===t0?'hang':'undef',sq:sq2(r0),arg:{pc:x.t,at:sqn(t0),mv:r0}};
+    const pc=whyBig(L.lost,-L.bal),mt=tag(fen,[u,...ref.slice(0,3)],{kind:'tactic'}).find(t=>WHYM.includes(t));
+    return mt?{k:'motif',sq:sq2(r0),arg:{m:mt,pc,mv:r0}}:{k:'lose',sq:sq2(r0),arg:{pc,mv:r0}};
+  }
+  if(o.best&&o.bestPv?.length){
+    const n=o.bm>0?o.bm:0,B=whyMat(fen,o.bestPv);
+    if(n||(B.bal>=1&&B.bal>L.bal)){
+      // tag erwartet zuerst einen Gegnerzug: Leerzug von einem freien Feld lässt die Stellung unverändert
+      const e=sqn(parse(fen).b.findIndex(x=>!x)),mt=tag(fen,[e+e,...o.bestPv.slice(0,3)],{kind:'tactic',mate:n||undefined}).find(t=>WHYM.includes(t))||null;
+      return {k:'better',sq:sq2(o.best),arg:{mv:o.best,pc:n?null:whyBig(B.won,B.bal),m:mt,n}};
+    }
+  }
+  return {k:'pos',sq:[],arg:{loss:o.loss}};
+}
+/*WARUM:END*/
+return {why,tag,isSac,LABEL,VAL,sqi,sqn,parse,play,hits,attackers,inCheck,hanging,toFen};
 })();
 const {VAL,sqi,sqn,parse,play,hits,attackers,inCheck,hanging,toFen}=TH;
 /*MINI:BEGIN*/
@@ -2043,7 +2081,7 @@ function aShow(){
   else if(v){if(v.ix>0)last=sq(v.ucis[v.ix-1])}
   else if(A.ix>0){
     const u=A.ucis[A.ix-1],x=A.cls[A.ix],b=A.best[A.ix-1];last=sq(u);
-    if(x){mk=[u.slice(2,4),x.c];if(BAD.has(x.c)&&b&&b!==u)A.shapes=[{orig:b.slice(0,2),dest:b.slice(2,4),brush:'green'}]}
+    if(x){mk=[u.slice(2,4),x.c];if(BAD.has(x.c)&&b&&b!==u)A.shapes=[{orig:b.slice(0,2),dest:b.slice(2,4),brush:'green'}];const w=BAD.has(x.c)&&aWhy(A.ix)?.w;if(w?.sq.length&&w.k!=='better')A.shapes.push({orig:w.sq[0],dest:w.sq[1],brush:'red'})}
   }
   draw(c,{color:R?(R.st==='try'?(side(R.fen)==='w'?'white':'black'):null):'both',last,shapes:A.shapes});
   mark(mk?.[0],mk?.[1]);
@@ -2065,6 +2103,36 @@ function aShow(){
   $('#atrain').hidden=$('#anext').hidden=!A.done||!n||!!R;if(!TRAIN_ON)$('#atrain').hidden=true;$('#atrain').textContent=`${n} Fehler zum Üben speichern`;
   aLive();
 }
+// Satz zu TH.why: Figurennamen und Motive je Sprache, Züge in SAN wie überall (de)
+function whyTxt(fen,u,ref,w){
+  if(!w)return '';
+  const c=new Chess(fen),mv=(ch,x)=>{const m=x&&ch.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]});return m?(m.color==='b'?'…':'')+de(m.san):''};
+  if(!mv(c,u))return '';
+  const a=w.arg,i='pnbrq'.indexOf(a.pc),n=a.n,
+    NOM=LG('Der Bauer|Der Springer|Der Läufer|Der Turm|Die Dame','The pawn|The knight|The bishop|The rook|The queen','O peão|O cavalo|O bispo|A torre|A dama').split('|')[i],
+    ACC=i<0?LG('Material','material','material'):LG('den Bauern|den Springer|den Läufer|den Turm|die Dame','the pawn|the knight|the bishop|the rook|the queen','o peão|o cavalo|o bispo|a torre|a dama').split('|')[i],
+    MT=a.m?LG({fork:'eine Gabel',pin:'eine Fesselung',skewer:'ein Spieß',discovered:'ein Abzug',promotion:'eine Umwandlung'}[a.m],{fork:'a fork',pin:'a pin',skewer:'a skewer',discovered:'a discovered attack',promotion:'a promotion'}[a.m],{fork:'um garfo',pin:'uma cravada',skewer:'um espeto',discovered:'um ataque descoberto',promotion:'uma promoção'}[a.m]):'',
+    zg=LG(n>1?'Zügen':'Zug',n>1?'moves':'move',n>1?'lances':'lance');
+  if(w.k==='mate'){const opp=c.turn()==='w'?LG('Weiß','White','as brancas'):LG('Schwarz','Black','as pretas'),r=mv(c,a.mv),x=r?': '+r:'';
+    return LG(`Danach setzt ${opp} in ${n} ${zg} matt${a.back?' (Grundreihe)':''}${x}.`,`Then ${opp} mates in ${n} ${zg}${a.back?' (back rank)':''}${x}.`,`Depois ${opp} dão mate em ${n} ${zg}${a.back?' (última fileira)':''}${x}.`)}
+  if(w.k==='better'){const b=mv(new Chess(fen),a.mv),m=MT?` (${MT.split(' ').slice(1).join(' ')})`:'',g=n?LG(`setzt in ${n} ${zg} matt`,`mates in ${n} ${zg}`,`dá mate em ${n} ${zg}`):LG(`gewinnt ${ACC}`,`wins ${ACC}`,`ganha ${ACC}`);
+    return LG(`Stärker war ${b}${m}: ${g}.`,`${b}${m} was stronger: ${g}.`,`${b}${m} era mais forte: ${g}.`)}
+  if(w.k==='pos'){const x=a.loss>0&&a.loss<1000?` (−${bzFmt(a.loss,LANG())})`:'';
+    return LG(`Kein Materialverlust, aber die Stellung wird schlechter${x}.`,`No material lost, but the position gets worse${x}.`,`Sem perda de material, mas a posição piora${x}.`)}
+  const r=mv(c,a.mv);
+  if(w.k==='hang')return LG(`${NOM} auf ${a.at} hängt danach: ${r}.`,`${NOM} on ${a.at} is left hanging: ${r}.`,`${NOM} em ${a.at} fica sem proteção: ${r}.`);
+  if(w.k==='undef')return LG(`Dein Zug lässt ${ACC} auf ${a.at} ungedeckt: ${r}.`,`Your move leaves ${ACC} on ${a.at} undefended: ${r}.`,`Seu lance deixa ${ACC} em ${a.at} sem defesa: ${r}.`);
+  if(w.k==='motif')return LG(`Du verlierst ${ACC}: ${r} ist ${MT}.`,`You lose ${ACC}: ${r} is ${MT}.`,`Você perde ${ACC}: ${r} é ${MT}.`);
+  return LG(`Du verlierst ${ACC}: ${r}.`,`You lose ${ACC}: ${r}.`,`Você perde ${ACC}: ${r}.`);
+}
+// Analyse: Erklärung zu Zug k (aus A.fens[k-1]), Variante danach A.pvs[k], bester Zug davor A.best/A.pvs[k-1]
+// Matt in N für Seite s; mate 0 kann aus der Folgestellung kopiert sein (aClassify), dann zählt die Variante
+const mN=(e,s,pv)=>e.mate!=null&&e.cp*s>0?Math.abs(e.mate)||Math.ceil((pv?.length||1)/2):0;
+function aWhy(k){
+  const f=A.fens[k-1],u=A.ucis[k-1],e0=A.evals[k-1],e1=A.evals[k],s=side(f)==='w'?1:-1;if(!u||!e0||!e1)return null;
+  const w=TH.why(f,u,A.pvs[k]||[],{mate:mN(e1,-s,A.pvs[k]),best:A.best[k-1],bestPv:A.pvs[k-1],bm:mN(e0,s,A.pvs[k-1]),loss:(e0.cp-e1.cp)*s});
+  return {w,t:whyTxt(f,u,A.pvs[k]||[],w)};
+}
 function aComment(){
   const R=A.retry;
   if(R){
@@ -2079,7 +2147,7 @@ function aComment(){
   const lab=label(A.fens[k-1],A.sans[k-1]),x=A.cls[k];
   if(!x)return `<div class="h"><b>${esc(lab)}</b>${A.run?'<span class="ev">Analyse läuft …</span>':''}</div>`;
   const book=x.c==='book'?openingOf(A.sans.slice(0,k),A.fens[0]):'';
-  let h=`<div class="h">${badge(x.c,'md')}<b>${esc(lab)}</b><span style="color:${CL[x.c].c};font-weight:800">${CL[x.c].n}</span><span class="ev">${fmtE(A.evals[k-1])} → ${fmtE(A.evals[k])}</span></div><div class="alt pv">${esc(book||CL[x.c].d)}</div>`;
+  let h=`<div class="h">${badge(x.c,'md')}<b>${esc(lab)}</b><span style="color:${CL[x.c].c};font-weight:800">${CL[x.c].n}</span><span class="ev">${fmtE(A.evals[k-1])} → ${fmtE(A.evals[k])}</span></div>${BAD.has(x.c)?`<div class="why">${esc(aWhy(k)?.t||'')}</div>`:''}<div class="alt pv">${esc(book||CL[x.c].d)}</div>`;
   if(BAD.has(x.c)&&A.pvs[k-1]?.length)h+=`<div class="alt">Besser: ${pvHtml(A.fens[k-1],A.pvs[k-1])}</div>`;
   if(BAD.has(x.c)&&side(A.fens[k-1])===A.me)h+='<div class="btns"><button class="grn" data-a="aretry"><svg class="ic"><use href="#i-reset"/></svg>Nochmal versuchen</button></div>';
   return h;
@@ -2192,7 +2260,7 @@ const zPlay=u=>{const m=Z.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u
 function zStart(p){
   p??=zPick();if(!p)return toast('Keine passenden Puzzles gefunden.');
   clearInterval(Z.tick);
-  Object.assign(Z,{st:'intro',p,ch:new Chess(p.fen),ply:0,fail:false,last:undefined,shapes:[],mk:null,msg:'',delta:0,t0:0,v:null});
+  Object.assign(Z,{st:'intro',p,ch:new Chess(p.fen),ply:0,fail:false,last:undefined,shapes:[],mk:null,msg:'',delta:0,t0:0,v:null,why:''});
   S.orient=side(p.fen)==='w'?'black':'white';
   H.puzzles.draw();zRender();
   setTimeout(()=>{if(Z.p!==p||Z.st!=='intro')return;zPlay(p.moves[0]);Z.ply=1;Z.st='solve';Z.t0=Date.now();
@@ -2200,7 +2268,7 @@ function zStart(p){
 }
 function zMove(from,to,pr){
   if(Z.st!=='solve'||Z.v!=null)return H.puzzles.draw();
-  const p=Z.p,m=Z.ch.move({from,to,promotion:pr||'q'});if(!m)return H.puzzles.draw();
+  const p=Z.p,f0=Z.ch.fen(),m=Z.ch.move({from,to,promotion:pr||'q'});if(!m)return H.puzzles.draw();Z.why='';
   const u=from+to+(m.promotion||'');Z.last=[from,to];Z.shapes=[];Z.msg='';moveSound(m,Z.ch);
   if(u===p.moves[Z.ply]||Z.ch.in_checkmate()){
     Z.ply++;Z.mk=[to,'right'];act('hit',{sq:to});
@@ -2212,7 +2280,16 @@ function zMove(from,to,pr){
   // Falscher Zug: kurz zeigen, dann zurücknehmen, weiter probieren
   Z.mk=[to,'wrong'];if(Z.ch.in_stalemate())Z.msg='patt';act('miss',{sq:to});SND.play('bad');if(!Z.fail){Z.fail=true;zScore(false)}
   Z.st='wrong';H.puzzles.draw();zRender();
-  setTimeout(()=>{if(Z.p!==p||Z.st!=='wrong')return;Z.ch.undo();const h=Z.ch.history({verbose:true}).at(-1);Z.last=h?[h.from,h.to]:undefined;Z.mk=null;Z.v=null;Z.st='solve';H.puzzles.draw();zRender()},750);
+  const t0=Date.now(),wt=Z.wt=(Z.wt||0)+1,s=m.color==='w'?1:-1;Z.wpend=!Z.msg;Z.hold=0;
+  if(Z.wpend)meng().run(Z.ch.fen(),{depth:10,movetime:1500}).then(r=>{
+    if(wt!==Z.wt||Z.p!==p)return;Z.wpend=false;const ref=r?.lines?.[0]?.pv;if(!ref?.length)return;
+    const w=TH.why(f0,u,ref,{mate:r.e?.mate*s<0?-r.e.mate*s:0});if(!['mate','hang','undef','motif','lose'].includes(w.k))return;
+    Z.why=whyTxt(f0,u,ref,w);if(Z.st==='wrong'){Z.shapes=[{orig:w.sq[0],dest:w.sq[1],brush:'red'}];Z.hold=Date.now()+900;H.puzzles.draw()}zRender();
+  },()=>{if(wt===Z.wt)Z.wpend=false});
+  // zurücknehmen nach 750 ms, auf die Rechnung höchstens 1,5 s warten, roten Pfeil 0,9 s zeigen
+  const back=()=>{if(Z.p!==p||Z.st!=='wrong')return;const n=Date.now();if((Z.wpend&&n-t0<1500)||n<Z.hold)return setTimeout(back,100);
+    Z.ch.undo();const h=Z.ch.history({verbose:true}).at(-1);Z.last=h?[h.from,h.to]:undefined;Z.mk=null;Z.v=null;Z.shapes=[];Z.st='solve';H.puzzles.draw();zRender()};
+  setTimeout(back,750);
 }
 function zScore(ok){
   if(Z.les||Z.ob){Z.delta=0;return}
@@ -2322,8 +2399,8 @@ function zRender(){
   const p=Z.p,my=side(p.fen)==='w'?'b':'w',done=Z.st==='done';
   const cur=Z.assess-(done?1:0),L=Z.les&&LES[Z.les.i],X=L&&L.t[Z.les.k],last=L&&!lesStep(LES,Z.les.i,Z.les.k);
   if(L)hd.innerHTML=`${esc(L.n)} <small>${Z.les.k+1}/${L.t.length}</small>`;else hd.textContent=Z.ob?`Check ${Z.ob.ok.length+1}/${OBT.length}`:Z.assess?`Einstufung ${cur}/${ASSESS}`:MODES[Z.mode].n;
-  const msg={intro:['',L?X.q:'Gleich zieht der Gegner …'],solve:['',Z.msg==='hint'?'Tipp: Diese Figur ist dran.':Z.msg==='hint2'?'Tipp: Der Pfeil zeigt den Zug.':L?X.q:p.k==='defense'?'Verteidige dich: nur ein Zug hält.':p.k==='engine'?'Finde den Zug, den die Engine klar vorzieht.':'Finde die stärkste Fortsetzung.'],
-    reply:['good','Richtig! Weiter so.'],wrong:['bad',Z.msg==='patt'?'Patt! Kein Zug und kein Schach, das wäre nur remis.':'Nicht ganz. Versuch es noch einmal.'],show:['','Lösung …'],
+  const msg={intro:['',L?X.q:'Gleich zieht der Gegner …'],solve:Z.why&&!Z.msg?['bad',esc(Z.why)]:['',Z.msg==='hint'?'Tipp: Diese Figur ist dran.':Z.msg==='hint2'?'Tipp: Der Pfeil zeigt den Zug.':L?X.q:p.k==='defense'?'Verteidige dich: nur ein Zug hält.':p.k==='engine'?'Finde den Zug, den die Engine klar vorzieht.':'Finde die stärkste Fortsetzung.'],
+    reply:['good','Richtig! Weiter so.'],wrong:['bad',Z.msg==='patt'?'Patt! Kein Zug und kein Schach, das wäre nur remis.':Z.why?esc(Z.why):'Nicht ganz. Versuch es noch einmal.'],show:['','Lösung …'],
     done:L?['good',last?'Lektion geschafft!':'Richtig!']:Z.ob?(Z.fail?['bad','Gelöst mit Hilfe.']:['good','Richtig!']):Z.fail?['bad',`Gelöst mit Hilfe. <b class="dn" data-cu>${Z.delta}</b>`]:['good',`Gelöst! <b class="up" data-cu>+${Z.delta}</b>`]}[Z.st];
   const c0=new Chess(p.fen);c0.move({from:p.moves[0].slice(0,2),to:p.moves[0].slice(2,4),promotion:p.moves[0][4]});
   b.innerHTML=`<div class="turn ${my}"><i class="pc pc-${my}K"></i>${my==='w'?'Weiß':'Schwarz'} am Zug<span class="clk" id="zclock">${Z.t0?clock(Date.now()-Z.t0):'0:00'}</span></div>
@@ -3002,7 +3079,7 @@ function bzNext(){
   if(k.reset)store.put({...r,seen:[]});
   const p=BZ[k.i],ch=new Chess(p.fen),c=new Chess(p.fen),t=++B.tok;bzMv(c,p.best);
   Object.assign(B,{p,ch,cur:null,st:'guess',res:'',shapes:[],last:p.lm?[p.lm.slice(0,2),p.lm.slice(2,4)]:undefined,msg:'Finde den besten Zug.'});
-  B.pre=meng().run(c.fen(),{depth:12,movetime:2500}).then(r=>t===B.tok?mEval(c,r):null);
+  B.pre=meng().run(c.fen(),{depth:12,movetime:2500}).then(r=>t===B.tok?{e:mEval(c,r),pv:r?.lines?.[0]?.pv||[],m:r?.e?.mate}:null);B.why='';
   S.orient=ch.turn()==='w'?'white':'black';mShow();
 }
 async function bzMove(from,to,pr){
@@ -3011,12 +3088,13 @@ async function bzMove(from,to,pr){
   if(!m||!bm)return H.raten.draw();
   if(m.san===bm.san)return bzEnd(5,'Bester Zug!',bm,null);
   Object.assign(B,{st:'check',cur:c,last:[from,to],msg:'Stockfish prüft deinen Zug …'});moveSound(m);mShow();
-  const t=B.tok,eb=await B.pre;if(t!==B.tok)return;
+  const t=B.tok,P=await B.pre,eb=P?.e;if(t!==B.tok)return;
   const r=await meng().run(c.fen(),{depth:12,movetime:2500});if(t!==B.tok)return;
   const eu=mEval(c,r),s=B.ch.turn()==='w'?1:-1,u=de(m.san),x=de(bm.san);
   if(eu==null)return bzEnd(null,`Stockfish antwortet nicht, der Zug zählt nicht. Bester Zug: ${x}.`,bm,m);
   // ohne Vergleichswert für den besten Zug gilt die Bewertung aus dem Pool
   const loss=bzLoss(eb==null?p.e[0]:s*eb,s*eu),pts=bzPts(false,loss);
+  if(pts<4){const uu=from+to+(m.promotion||''),ref=r?.lines?.[0]?.pv||[],w=TH.why(p.fen,uu,ref,{mate:r?.e?.mate*s<0?-r.e.mate*s:0,best:p.best,bestPv:[p.best,...P?.pv||[]],bm:P?.m*s>0?P.m*s:0,loss});B.why=whyTxt(p.fen,uu,ref,w)}
   bzEnd(pts,pts===4?`${u} ist laut Stockfish genauso gut. Bester Zug: ${x}.`:`${u} ist laut Stockfish ${bzFmt(loss,LANG())} Bauern schlechter. Bester Zug: ${x}.`,bm,m);
 }
 // p = Punkte (null = zählt nicht); danach steht die Ausgangsstellung mit Pfeilen da, bei Treffer der beste Zug gespielt
@@ -3036,7 +3114,7 @@ function bzRender(){
   if(p){const t=B.ch.turn();
     h+=`<p><b>${esc(p.w)} – ${esc(p.b)}</b><span class="hint">${esc(p.ev||'')} ${p.y||''}</span></p>`
       +`<div class="turn ${t}"><i class="pc pc-${t}K"></i>${t==='w'?'Weiß am Zug':'Schwarz am Zug'}</div>`
-      +`<div class="st ${B.res}">${esc(B.msg)}</div>`;
+      +`<div class="st ${B.res}">${esc(B.msg)}</div>${B.st==='done'&&B.why?`<div class="why">${esc(B.why)}</div>`:''}`;
   }else h+='<p class="empty">Eine Stellung aus einer Meisterpartie, mal Eröffnung, mal Mittelspiel, mal Endspiel. Finde den besten Zug laut Stockfish, nicht unbedingt den Zug aus der Partie. Der beste Zug bringt 5 Punkte, laut Stockfish gleich gut 4, knapp dahinter 2.</p>';
   h+=`<p class="hint">${BZ.length} Stellungen aus Meisterpartien, davon ${BZK.filter(k=>!seen.has(k)).length} noch neu.</p>`;
   $('#mbox').innerHTML=h;
