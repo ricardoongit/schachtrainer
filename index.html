@@ -663,7 +663,7 @@ body.gm-fx0 .seg::before,body.gm-fx0 #tabs::before,body.gm-fx0 .tog input::befor
 #pr-lv:empty{display:none}
 #pr-lv .gm-ring b{background:var(--pan)}
 
-/* Paket 4 „Mehr Wumms“: Feld grün/rot, Combo-Schrift, Figur hüpft, Brett wackelt, großes Banner, Knöpfe geben nach */
+/* Paket 4 „Mehr Wumms“: Feld grün/rot, Combo-Schrift, Brett wackelt (Figur-Hüpfen auf Nutzerwunsch entfernt), großes Banner, Knöpfe geben nach */
 .gm-fx s.gm-sqf{position:absolute;inset:0;border-radius:3px;animation:gm-sqf .9s ease-out both}
 .gm-sqf.ok{background:radial-gradient(closest-side,#b6f26b40,#7da84a80 75%,#9be15db0);box-shadow:0 0 18px 4px #9be15d90}
 .gm-sqf.no{background:#d83f3f85;box-shadow:0 0 14px 2px #d83f3f80}
@@ -672,8 +672,6 @@ body.gm-fx0 .seg::before,body.gm-fx0 #tabs::before,body.gm-fx0 .tog input::befor
 @keyframes gm-sqp{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.18)}35%{transform:scale(.95)}50%{transform:scale(1)}100%{opacity:0}}
 .gm-fx em.gm-cb{position:absolute;left:50%;bottom:92%;translate:-50% 0;z-index:6;font:italic 900 clamp(15px,3vw,22px)/1 system-ui,sans-serif;color:#ffd35a;text-shadow:0 2px 0 #7a4b00,0 0 10px #000c;white-space:nowrap;animation:gm-cbu 1.1s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes gm-cbu{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(-4px) scale(1.15)}35%{transform:translateY(-6px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-piece.gm-hop{animation:gm-hop .42s cubic-bezier(.3,.7,.4,1)}
-@keyframes gm-hop{35%{translate:0 -24%;scale:1.08}65%{translate:0 2%;scale:1.04 .94}100%{translate:0 0;scale:1}}
 #bw.gm-wob{animation:gm-wob .38s ease-in-out}
 @keyframes gm-wob{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:2px 0}}
 #gm-big{position:fixed;left:50%;top:20%;z-index:75;translate:-50% 0;pointer-events:none;zoom:var(--z)}
@@ -3877,7 +3875,7 @@ if (typeof document !== 'undefined') (() => { try {
     setTimeout(() => safe(() => {
       fxAt(ev.sq, `<s class="gm-sqf ${hit ? 'ok' : 'no'}${L > 1 ? ' pop' : ''}"></s>` + (hit && L > 1 ? parts(10, ['#9be15d', '#e8b863', '#f3eee7'], sz() * .75, { w: 5 }) : '') + (ct ? `<em class="gm-cb notr">${ct}</em>` : ''), 1200);
       if (L < 2) return;
-      if (hit) { const p = [...$('#bw').querySelectorAll('piece')].find(x => x.cgKey === ev.sq && !x.classList.contains('ghost')); if (p) replayC(p, 'gm-hop', 500); const f = GM.comboHz(n); chime([[f, 0, .22, .1, 'sine'], [f * 2, .02, .14, .025, 'sine']]); }
+      if (hit) { const f = GM.comboHz(n); chime([[f, 0, .22, .1, 'sine'], [f * 2, .02, .14, .025, 'sine']]); }
       else { replayC($('#bw'), 'gm-wob', 450); buzz(35); }
     }), 40);
   }
