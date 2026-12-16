@@ -2884,7 +2884,8 @@ function bzPick(keys,seen,r=Math.random){
 const bzCap=v=>Math.max(-1000,Math.min(1000,v));
 const bzLoss=(eb,eu)=>Math.max(0,bzCap(eb)-bzCap(eu));
 const bzPts=(hit,loss)=>hit?5:loss<=30?4:loss<=80?2:0;
-const bzFmt=loss=>(loss/100).toFixed(1);
+// Dezimalzeichen der App-Sprache: Punkt nur auf Englisch
+const bzFmt=(loss,l)=>{const t=(loss/100).toFixed(1);return l==='en'?t:t.replace('.',',')};
 /*RATEN:END*/
 // Brett der Ansicht: beim Zurückblättern die Stellung nach M.v Halbzügen, sonst die laufende Partie
 function mBoard(){return vAt(M.cur||M.ch,M.v)}
@@ -3016,7 +3017,7 @@ async function bzMove(from,to,pr){
   if(eu==null)return bzEnd(null,`Stockfish antwortet nicht, der Zug zählt nicht. Bester Zug: ${x}.`,bm,m);
   // ohne Vergleichswert für den besten Zug gilt die Bewertung aus dem Pool
   const loss=bzLoss(eb==null?p.e[0]:s*eb,s*eu),pts=bzPts(false,loss);
-  bzEnd(pts,pts===4?`${u} ist laut Stockfish genauso gut. Bester Zug: ${x}.`:`${u} ist laut Stockfish ${bzFmt(loss)} Bauern schlechter. Bester Zug: ${x}.`,bm,m);
+  bzEnd(pts,pts===4?`${u} ist laut Stockfish genauso gut. Bester Zug: ${x}.`:`${u} ist laut Stockfish ${bzFmt(loss,LANG())} Bauern schlechter. Bester Zug: ${x}.`,bm,m);
 }
 // p = Punkte (null = zählt nicht); danach steht die Ausgangsstellung mit Pfeilen da, bei Treffer der beste Zug gespielt
 function bzEnd(p,msg,bm,um){
