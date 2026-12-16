@@ -691,10 +691,9 @@ piece.gm-hop{animation:gm-hop .42s cubic-bezier(.3,.7,.4,1)}
 /* Reset-Knopf allein im 4er-Raster: sonst wird der Text abgeschnitten */
 .tests [data-a=gm_reset]{grid-column:span 2}
 
-/* UX-Paket (2026-12-16): Magnetic button folgt dem Zeiger weich und federt zurück (--spr aus dem Kern); gezogene Figur kippt (rotate per JS) */
+/* UX-Paket (2026-12-16): Magnetic button folgt dem Zeiger weich und federt zurück (--spr aus dem Kern) */
 :where(body.gm-fx2) .big{transition:filter .12s,background .12s,box-shadow .2s,transform .3s cubic-bezier(.3,1.9,.5,1),translate .6s var(--spr)}
 :where(body.gm-fx2) .big.gm-mg{transition-duration:.12s,.12s,.2s,.3s,.2s}
-body.gm-fx2 #board piece.dragging{transition:rotate .2s ease-out}
 /*GAMICSS:END*/</style>
 </head>
 <body>
@@ -3328,9 +3327,7 @@ var GM = (() => {
   const big = e => e.kind === 'bot' && e.res === 'w' ? 'bot' : e.kind === 'end' ? 'end' : e.kind === 'crs' && e.kurs ? 'kurs' : null;
   // Magnetic button: Knopf folgt dem Zeiger um den Anteil k seines Abstands zur Mitte, höchstens max px (dx, dy: Zeiger minus Mitte)
   const magnet = (dx, dy, k = .25, max = 6) => { const d = Math.hypot(dx, dy) * k, s = d > max ? max / d : 1; return [dx, dy].map(v => Math.round(v * k * s * 10) / 10); };
-  // Velocity tilt: Zieh-Geschwindigkeit (px/ms) geglättet; Kippwinkel in Grad, höchstens ±TILT
-  const TILT = 12, tiltV = (p, v) => p * .6 + v * .4, tilt = v => Math.round(Math.max(-TILT, Math.min(TILT, v * 8)) * 10) / 10;
-  return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak, fxLv, COMBO_GAP, combo, comboTxt, comboHz, cuAt, cuSplit, big, magnet, TILT, tiltV, tilt,
+  return { day, week, season, shift, need, level, xpFor, mergeDays, inVac, streak, fxLv, COMBO_GAP, combo, comboTxt, comboHz, cuAt, cuSplit, big, magnet,
     G, DQ, WQ, quests, agg, qProg, gems, tier, TIERS, SHOP, COS, seasonItems, canBuy, buyId, CLAIM, goalOk, devId, ACTS, recap, recapDue,
     chestRar, loot, TAPS, upPath, openLoot, todChest, chAt, dupG, chestsDue, boostX, useId, mornDue, BMIN, MORN, FLM, FL0, SYNC_MS, bookable, capSq };
 })();
@@ -3972,7 +3969,7 @@ if (typeof document !== 'undefined') (() => { try {
     if (k === 'on' && S.tab === 'fortschritt' && !v) setHash('spielen');
   });
 
-  // ---------- UX-Paket: Magnet-Knopf und kippende Figur (nur Effekte voll, ohne „weniger Bewegung“) ----------
+  // ---------- UX-Paket: Magnet-Knopf (nur Effekte voll, ohne „weniger Bewegung“) ----------
   // Magnetic button: große Startknöpfe folgen der Maus ein Stück und federn beim Verlassen zurück (nur Maus, kein Touch)
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   document.addEventListener('pointerover', e => {
@@ -3981,18 +3978,6 @@ if (typeof document !== 'undefined') (() => { try {
     b._mg = 1; b.classList.add('gm-mg'); b.addEventListener('pointermove', mv);
     b.addEventListener('pointerleave', () => { b.removeEventListener('pointermove', mv); b.classList.remove('gm-mg'); b.style.translate = ''; b._mg = 0; }, { once: true });
   });
-  // Velocity tilt: die gezogene Figur kippt mit der Zieh-Geschwindigkeit und richtet sich beim Anhalten auf. Nur ein Stilwert (rotate)
-  // neben Chessgrounds transform, keine Eingriffe in dessen Ablauf; passive Listener, darum kein Bremsen beim Ziehen oder bei Vorzügen
-  let tl = null;
-  $('#bw').addEventListener('pointerdown', e => { tl = fxOk() ? { x: e.clientX, t: e.timeStamp, v: 0, el: null } : null; }, { passive: true });
-  addEventListener('pointermove', e => {
-    if (!tl) return; const dt = e.timeStamp - tl.t; if (dt < 8) return;
-    tl.v = GM.tiltV(tl.v, (e.clientX - tl.x) / dt); tl.x = e.clientX; tl.t = e.timeStamp;
-    const el = tl.el ||= $('#board piece.dragging'); if (!el) return;
-    el.style.rotate = GM.tilt(tl.v) + 'deg'; clearTimeout(tl.tm); tl.tm = setTimeout(() => { el.style.rotate = '0deg'; }, 80);
-  }, { passive: true });
-  const tlEnd = () => { if (tl?.el) { clearTimeout(tl.tm); tl.el.style.rotate = ''; } tl = null; };
-  addEventListener('pointerup', tlEnd, { passive: true }); addEventListener('pointercancel', tlEnd, { passive: true });
 
   // ---------- Einhängen: Laden, jede Datenänderung, Namensleisten ----------
   // Fehler des Moduls bleiben im Modul: Speichern, Hochladen und Namensleisten des Kerns laufen weiter
