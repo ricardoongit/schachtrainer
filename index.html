@@ -33,6 +33,8 @@ nav a:hover,.navb:hover{background:#ffffff0c;color:var(--ink);filter:none}
 nav a.on{background:#ffffff12;color:var(--ink);box-shadow:inset 3px 0 0 var(--gold)}
 nav .ic,.navb .ic{width:22px;height:22px}
 nav a.on .ic{color:var(--gold)}
+nav .ic.nt,.navb .ic.nt,nav a.on .ic.nt{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:9px;background:var(--tb,#444444);color:var(--tf,#D1D1D1)}
+nav a[data-t=spielen]{--tb:#712B13;--tf:#F5C4B3}nav a[data-t=puzzles]{--tb:#633806;--tf:#FAC775}nav a[data-t=analyse]{--tb:#0C447C;--tf:#B5D4F4}nav a[data-t=eroeffnungen]{--tb:#085041;--tf:#9FE1CB}nav a[data-t=raten]{--tb:#3C3489;--tf:#CECBF6}nav a[data-t=mini]{--tb:#72243E;--tf:#F4C0D1}nav a[data-t=endspiele]{--tb:#27500A;--tf:#C0DD97}
 .sfoot{margin-top:auto;display:grid;gap:2px}
 .eng{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:12px;color:var(--dim);font-weight:600}
 .eng i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
@@ -707,13 +709,23 @@ body.gm-fx0 .seg::before,body.gm-fx0 #tabs::before,body.gm-fx0 .tog input::befor
 :where(body.gm-fx2) .big{transition:filter .12s,background .12s,box-shadow .2s,transform .3s cubic-bezier(.3,1.9,.5,1),translate .6s var(--spr)}
 :where(body.gm-fx2) .big.gm-mg{transition-duration:.12s,.12s,.2s,.3s,.2s}
 
-/* Abzeichen am Leisteneintrag „Fortschritt“: offene Belohnungen, sitzt oben rechts am Symbol (in jeder Leistenbreite) */
+/* Leisteneintrag „Fortschritt“: Kachelfarbe; Abzeichen = offene Belohnungen, oben rechts an der Kachel (in jeder Leistenbreite) */
+nav a[data-t=fortschritt]{--tb:#633806;--tf:#FAC775}
 .gm-ti{position:relative;display:flex}
-.gm-bdg{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--side,#1b1b1f);pointer-events:none}
+.gm-bdg{position:absolute;top:-6px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--side,#1b1b1f);pointer-events:none}
 /*GAMICSS:END*/</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Leisten-Icons nach Tabler Icons (MIT) -->
+  <symbol id="n-spielen" viewBox="0 0 24 24"><path d="M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11z"/><path d="M5 13l6 6"/><path d="M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365"/><path d="M10 5.5l-2 -2.5h-5v5l3 2.5"/></symbol>
+  <symbol id="n-puzzles" viewBox="0 0 24 24"><path d="M13 3v7h6l-8 11v-7h-6l8 -11"/></symbol>
+  <symbol id="n-analyse" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/></symbol>
+  <symbol id="n-eroeffnungen" viewBox="0 0 24 24"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12z"/><path d="M19 16h-12a2 2 0 0 0 -2 2"/><path d="M9 8h6"/></symbol>
+  <symbol id="n-raten" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17h4.6"/></symbol>
+  <symbol id="n-mini" viewBox="0 0 24 24"><path d="M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4z"/><path d="M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232"/><path d="M8 9v2"/><path d="M7 10h2"/><path d="M14 10h2"/></symbol>
+  <symbol id="n-endspiele" viewBox="0 0 24 24"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z"/><path d="M5 21v-7"/></symbol>
+  <symbol id="n-settings" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6h8"/><path d="M16 6h4"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12h2"/><path d="M10 12h10"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18h11"/><path d="M19 18h1"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="2.8"/><path d="M9.5 10.5h5L16 17H8zM6 20.5h12"/></symbol>
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M4 8h4.2a2.3 2.3 0 1 1 4.6 0H17v4.2a2.3 2.3 0 1 1 0 4.6V21H4z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
@@ -747,17 +759,17 @@ body.gm-fx0 .seg::before,body.gm-fx0 #tabs::before,body.gm-fx0 .tog input::befor
 <aside class="side">
   <div class="logo"><svg class="lg" viewBox="22 22 76 76" aria-hidden="true"><rect x="25" y="32" width="70" height="56" rx="5" fill="#8b5a2b"/><path fill="#e9c46a" d="M25 32h17.5v14H25zM60 32h17.5v14H60zM42.5 46H60v14H42.5zM77.5 46H95v14H77.5zM25 60h17.5v14H25zM60 60h17.5v14H60zM42.5 74H60v14H42.5zM77.5 74H95v14H77.5z"/><rect x="23" y="58.5" width="74" height="3" fill="#3b2412"/><rect x="53" y="54" width="14" height="12" rx="2" fill="#f5d061" stroke="#3b2412" stroke-width="1.5"/></svg><span class="lbl">Boardbox</span></div>
   <nav id="tabs">
-    <a href="#spielen" data-t="spielen"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Spielen</span></a>
-    <a href="#puzzles" data-t="puzzles"><svg class="ic"><use href="#i-puzzle"/></svg><span class="lbl">Puzzles</span></a>
-    <a href="#analyse" data-t="analyse"><svg class="ic"><use href="#i-search"/></svg><span class="lbl">Analyse</span></a>
-    <a href="#training" data-t="training"><svg class="ic"><use href="#i-target"/></svg><span class="lbl">Meine Fehler</span></a>
-    <a href="#eroeffnungen" data-t="eroeffnungen"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">Eröffnungen</span></a>
-    <a href="#raten" data-t="raten"><svg class="ic"><use href="#i-guess"/></svg><span class="lbl">Zug raten</span></a>
-    <a href="#mini" data-t="mini"><svg class="ic"><use href="#i-dice"/></svg><span class="lbl">Minispiele</span></a>
-    <a href="#endspiele" data-t="endspiele"><svg class="ic"><use href="#i-crown"/></svg><span class="lbl">Endspiele</span></a>
+    <a href="#spielen" data-t="spielen"><svg class="ic nt"><use href="#n-spielen"/></svg><span class="lbl">Spielen</span></a>
+    <a href="#puzzles" data-t="puzzles"><svg class="ic nt"><use href="#n-puzzles"/></svg><span class="lbl">Puzzles</span></a>
+    <a href="#analyse" data-t="analyse"><svg class="ic nt"><use href="#n-analyse"/></svg><span class="lbl">Analyse</span></a>
+    <a href="#training" data-t="training"><svg class="ic nt"><use href="#i-target"/></svg><span class="lbl">Meine Fehler</span></a>
+    <a href="#eroeffnungen" data-t="eroeffnungen"><svg class="ic nt"><use href="#n-eroeffnungen"/></svg><span class="lbl">Eröffnungen</span></a>
+    <a href="#raten" data-t="raten"><svg class="ic nt"><use href="#n-raten"/></svg><span class="lbl">Zug raten</span></a>
+    <a href="#mini" data-t="mini"><svg class="ic nt"><use href="#n-mini"/></svg><span class="lbl">Minispiele</span></a>
+    <a href="#endspiele" data-t="endspiele"><svg class="ic nt"><use href="#n-endspiele"/></svg><span class="lbl">Endspiele</span></a>
   </nav>
   <div class="sfoot">
-    <button class="navb" data-a="settings" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Einstellungen</span></button>
+    <button class="navb" data-a="settings" aria-label="Einstellungen"><svg class="ic nt"><use href="#n-settings"/></svg><span class="lbl">Einstellungen</span></button>
     <button class="navb pchip" id="pchip" data-a="pchip" aria-label="Mein Profil"></button>
     <div class="eng" id="eng"><i></i><span class="lbl">Stockfish lädt …</span></div>
   </div>
@@ -3846,8 +3858,10 @@ if (typeof document !== 'undefined') (() => { try {
 
   // ---------- DOM: Navigation, Tab, Seitenleiste, Einblendungen, Einstellungen ----------
   const FLAME = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 3 4.5 5.2 4.5 9.6a4.5 4.5 0 0 1-9 0c0-1.9.9-3.4 2-4.4.2 1.6 1 2.6 2 3 .1-3 0-5.6.5-8.2z"/></svg>';
-  // Rotes Abzeichen am Symbol: Zahl der offenen Belohnungen (GM.openN), bei 0 ausgeblendet
-  $('#tabs').insertAdjacentHTML('beforeend', `<a href="#fortschritt" data-t="fortschritt"><span class="gm-ti">${FLAME}<b class="gm-bdg notr" hidden></b></span><span class="lbl">Fortschritt</span></a>`);
+  // Leisten-Icons nach Tabler Icons (MIT): Treppe als Kachel wie die Kern-Einträge (Farben in gami.css)
+  const STAIRS = '<svg class="ic nt" viewBox="0 0 24 24"><path d="M22 6h-5v5h-5v5h-5v5h-5"/><path d="M6 10v-7"/><path d="M3 6l3 -3l3 3"/></svg>';
+  // Rotes Abzeichen oben rechts an der Kachel: Zahl der offenen Belohnungen (GM.openN), bei 0 ausgeblendet
+  $('#tabs').insertAdjacentHTML('beforeend', `<a href="#fortschritt" data-t="fortschritt"><span class="gm-ti">${STAIRS}<b class="gm-bdg notr" hidden></b></span><span class="lbl">Fortschritt</span></a>`);
   $('.panel').insertAdjacentHTML('beforeend', `<section class="pane" id="p-fortschritt" hidden><div class="ph">${FLAME}<h2>Fortschritt</h2></div><div class="pb" id="gm-body"></div></section>`);
   $('.logo').insertAdjacentHTML('afterend', '<button type="button" id="gm-side" class="gm-side notr" data-a="gm_tab" hidden></button>');
   document.body.insertAdjacentHTML('beforeend', '<div id="gm-pops" class="notr" aria-live="polite"></div><div id="gm-lv" hidden></div><div id="gm-rcv" hidden></div><div id="gm-ch" hidden></div><div id="gm-big" class="notr" hidden></div>');
